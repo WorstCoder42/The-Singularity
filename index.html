@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Singularity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-era="1">
+<div id="app">
+  <aside id="rail">
+    <div class="brand">
+      <svg viewBox="0 0 40 24" class="mark" aria-hidden="true"><path d="M2 4 L14 20 M8 4 L20 20 M14 4 L26 20 M20 4 L32 20 M26 4 L38 20 M2 20 L38 4" /></svg>
+      <span id="gameName">The Singularity</span>
+    </div>
+    <nav id="layers"></nav>
+    <div class="rail-foot" id="railFoot"></div>
+  </aside>
+  <main>
+    <header id="top">
+      <div class="when"><div id="year"></div><div id="era"></div><div id="nextYr"></div></div>
+      <div id="res"></div>
+      <div class="goal"><div id="chapLabel"></div><div id="goal"></div><div class="track"><i id="goalBar"></i></div></div>
+    </header>
+    <div id="thinkRow"><button id="thinkBtn" class="btn can pres"></button></div>
+    <section id="view"></section>
+  </main>
+</div>
+<div id="talk" class="hidden">
+  <div class="talk-head"><span id="talkYear"></span><span id="talkTitle"></span></div>
+  <div class="talk-body"><b id="talkWho"></b><p id="talkLine"></p></div>
+  <div class="talk-foot"><button id="talkSkip"></button><button id="talkNext">▸</button></div>
+</div>
+<div id="toast"></div>
+<div id="modal" class="hidden"><div class="mbox"><div id="mbody"></div><button id="mclose"></button></div></div>
+<script src="lib/break_eternity.min.js"></script>
+<script src="format.js"></script>
+<script src="game.js"></script>
+<script src="story.js"></script>
+<script src="help.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
