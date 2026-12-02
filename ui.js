@@ -1,4 +1,4 @@
-/* The Singularity (특이점은 온다) — interface */
+/* The Singularity — interface */
 (function () {
 'use strict';
 const G = window.Game, F = window.Fmt, D = G.D;
@@ -6,7 +6,7 @@ const fmt = (x, e) => F.fmt(x, e), fmtTime = s => F.fmtTime(s);
 const SAVE_KEY = 'ascentOfMind_v2';
 const p = () => G.player;
 const $ = id => document.getElementById(id);
-const L = o => (o ? (o[p().opt.lang] || o.en) : '');
+const L = o => (o ? o.en : '');
 const lg = G.lg, P10 = G.P10;
 
 /* ------------------------------------------------------------ strings */
@@ -47,60 +47,20 @@ const STR = {
     help: 'Help', lyUnit: ' ly', probes: 'Probes {0} (+{1}/s)', frontier: 'Frontier moving {0}/s', slowed: 'slowed ÷{0} by distance (exponent {1})', theEnd: 'The End', radius: 'Radius {0}', region: 'Frontier', mass: 'Matter {0} kg', growthE: 'radius ×e every {0}', barrier: 'held at {0}', mEff: 'Cognition exponent ×{0}',
     expansion: 'Expansion', mega: 'Megastructures',
     storey: 'Storey {0}', ascent: '+{0} storeys/s', halted: 'halted by the barrier at {0}', hyper: 'Hyperstructure', hyperD: 'Barrier → {0}',
-    nextYear: 'Next year at {0} {1}', transEff: 'Thoughts ×{0} (Transistors^{1}) · Data ×{2} (Transistors^0.02)', replay: 'replay', next: 'Next milestone', reachYear: 'Reach {0}', needTech: 'Requires {0}', held: 'Time waits for: {0}', after: 'after {0}', language: 'Language', notation: 'Number notation', notEn: 'English (K, M, B…)', notKo: 'Korean (만, 억, 조…)', notSci: 'Scientific',
+    nextYear: 'Next year at {0} {1}', transEff: 'Thoughts ×{0} (Transistors^{1}) · Data ×{2} (Transistors^0.02)', replay: 'replay', next: 'Next milestone', reachYear: 'Reach {0}', needTech: 'Requires {0}', held: 'Time waits for: {0}', after: 'after {0}', notation: 'Number notation', notEn: 'Standard (K, M, B…)', notSci: 'Scientific',
     storyPop: 'Show story dialogues', save: 'Save', export: 'Export', import: 'Import', reset: 'Hard reset', resetQ: 'Erase all progress?', resetQ2: 'This cannot be undone.',
     played: 'Time played: {0}', saved: 'Saved', imported: 'Imported', badSave: 'Invalid save', skip: 'skip', cont: 'Continue',
     chDone: 'Chapter {0} complete', newCh: 'Chapter {0} — {1}', away: 'While you were away ({0})', awayT: '{0} {1} → {2}', end: 'Every atom within the cosmic horizon now thinks. The universe is awake. Thank you for playing.',
     expDone: 'Experiment complete', trained: 'Model trained: score {0}', era1: 'Paleolithic', era2: 'Neolithic', era3: 'Antiquity', era4: 'Middle Ages', era5: 'Renaissance', era6: 'Industrial Age', era7: 'Information Age', era8: 'Age of AI', era9: 'Toward the Singularity', era10: 'The Universe Wakes Up', era11: 'Beyond Time',
   },
-  ko: {
-    gameName: '특이점은 온다', tribe: '부족', canon: '정전', science: '실험', network: '네트워크', training: '학습', mind: '정신', cosmos: '우주', omega: '오메가',
-    timeline: '연대기', settings: '설정',
-    thoughts: '생각', knowledge: '지식', sciencePts: '과학', data: '데이터', compute: '연산', intel: '지능', comp: '컴퓨트로늄', omegaPts: '오메가', cognition: '인지', perSec: '/초',
-    chapter: '{0}장', goal: '목표: {0}', cost: '비용 {0}', lv: 'Lv {0}', now: '현재 {0}',
-    people: '명', of: '/', forage: '채집', think: '사색', auto: '자동',
-    tribeRates: '증가 +{0}/초 · 사색가 {1}', thinkBtn: '생각하기', thinkD: '생각 +1', shelter: '거처', shelterD: '인구 한도 ×{0}', tools: '석기', toolsD: '생각 ×{0}',
-    discoveries: '발견', unknown: '아직 떠올리지 못한 생각…',
-    inscribe: '기록하기', inscribeD: '지식 +{0}', inscribeNeed: '생각 {0} 필요',
-    canonKey: '석판에 올린 발견만 효과가 있다. 석판을 누르면 내린다.', library: '서고', emptySlot: '빈 칸',
-    inCanon: '석판 위', slotIt: '석판에 올리기', buyIt: '발견 · {0}',
-    kHave: '지식 {0}', kEff: '생각 ×{0}', buildings: '건물',
-    scr: '필사실', scrD: '정전 칸 +1', gran: '곡물 창고', granD: '인구 한도 ×10', sch: '학교', schD: '지식 ×2',
-    milestones: '이정표', count: '{0}회',
-    autoWhen: '획득량이 현재의', autoX: '배 이상이면 자동',
-    revolution: '혁명', revD: '과학 +{0}', sHave: '과학 {0}', sEff: '생각 ×{0}',
-    expKey: '실험은 규칙을 걸고 다시 시작한다. 목표에 닿으면 완료 (실험마다 5회).', goalT: '목표 {0}',
-    start: '시작', abandon: '포기', running: '진행 중', finished: '완료',
-    steam: '증기기관', steamD: '생각 ×3', rail: '철도', railD: '지식 ×{0}', tele: '전신', teleD: '과학 ×2',
-    upgrades: '업그레이드',
-    digitize: '디지털화', digD: '데이터 +{0}', dHave: '데이터 {0}', dEff: '생각 ×{0}',
-    nodes: '노드', nodeBuy: '노드 추가', netValue: '네트워크 가치 {0} → 생각 ×{1}',
-    moore: '무어의 법칙', procNode: '공정', transistors: '트랜지스터 {0} (한도 {1}), {2}초마다 두 배', procBuy: '{0}로 미세화', procMax: '원자 한계',
-    scale: '규모 확장', scaleD: 'FLOP +{0}', cHave: '사용 가능 {0} FLOP',
-    trainKey: '학습은 모든 연산을 쓴다. 왼쪽: 큰 모델. 오른쪽: 많은 데이터.', trainKeyFree: '에이전트가 학습을 대신해 연산이 소모되지 않는다. 왼쪽: 큰 모델. 오른쪽: 많은 데이터.', split: '모델 크기 ← → 데이터',
-    trainBtn: '학습 실행', trainPrev: '손실 {0} · 점수 {1}', bestModel: '최고 모델', score: '점수 {0}', bestEff: '생각 ×{0}', optimum: '최적',
-    breakthroughs: '돌파구', gpu: 'GPU 클러스터', gpuD: '연산 ×2', dc: '데이터센터', dcD: '연산 ×5', noModel: '아직 모델 없음',
-    iRate: 'I′ = r·Iᵅ   r {0}   α {1}',
-    iExplain1: '초당 지능 증가 = r × (현재 지능)<sup>α</sup> = {0} × {1}<sup>{2}</sup> = +{3}/초',
-    iExplain2: 'r = 기본 {0} × 나노봇 ×{1} × 이정표 ×{2} × 생각 ×{3} × 최고 모델 ×{4} × 나나이트·업로드 ×{6} × 정렬도 ×{5}',
-    iExplain3: 'α가 1에 가까울수록 지능이 늘수록 성장도 거의 같은 비율로 빨라진다(복리와 비슷하다). α가 낮으면 지능이 늘어도 성장은 조금만 빨라진다.', alignment: '정렬도', alignNote: '목표치 {0}. 정렬도가 낮으면 성장이 느려진다.', iEff: '인지 = 생각^{0}',
-    augs: '증강',
-    sysOpen: '열리는 조건: {0}', sysNew: '새로 열림: {0}', rebuilt: '게임의 경제가 새로 만들어져 진행이 처음부터 다시 시작됩니다 (설정은 유지).', thoughtExp: '생각 ^{0}',
-    help: '도움말', lyUnit: '광년', probes: '탐사선 {0} (+{1}/초)', frontier: '경계가 초당 {0} 전진', slowed: '거리 때문에 ÷{0} 감속 (지수 {1})', theEnd: '끝', radius: '반경 {0}', region: '최전선', mass: '물질 {0}kg', growthE: '{0}마다 반경 ×e', barrier: '{0}에서 정지', mEff: '인지 지수 ×{0}',
-    expansion: '확장', mega: '거대 구조물',
-    storey: '{0}층', ascent: '초당 +{0}층', halted: '{0}층 장벽에서 멈춤', hyper: '초구조물', hyperD: '장벽 → {0}층',
-    nextYear: '{0} {1}에서 다음 년도', transEff: '생각 ×{0} (트랜지스터^{1}) · 데이터 ×{2} (트랜지스터^0.02)', replay: '다시 보기', next: '다음 이정표', reachYear: '{0} 도달', needTech: '{0} 필요', held: '시간이 멈춤 — 필요: {0}', after: '{0} 이후', language: '언어', notation: '숫자 표기', notEn: '영어식 (K, M, B…)', notKo: '한국식 (만, 억, 조…)', notSci: '과학적 표기',
-    storyPop: '이야기 대화 표시', save: '저장', export: '내보내기', import: '불러오기', reset: '초기화', resetQ: '모든 진행을 지울까요?', resetQ2: '되돌릴 수 없습니다.',
-    played: '플레이 시간: {0}', saved: '저장됨', imported: '불러옴', badSave: '잘못된 저장 데이터', skip: '건너뛰기', cont: '계속',
-    chDone: '{0}장 완료', newCh: '{0}장 — {1}', away: '자리를 비운 동안 ({0})', awayT: '{0} {1} → {2}', end: '우주의 지평선 안 모든 원자가 이제 생각한다. 우주가 깨어났다. 플레이해 주셔서 감사합니다.',
-    expDone: '실험 완료', trained: '모델 학습 완료: 점수 {0}', era1: '구석기 시대', era2: '신석기 시대', era3: '고대', era4: '중세', era5: '르네상스', era6: '산업 시대', era7: '정보화 시대', era8: 'AI 시대', era9: '특이점을 향해', era10: '우주가 깨어나다', era11: '시간 너머',
-  },
 };
-function t(k, ...a) { let s = (STR[p().opt.lang] || STR.en)[k]; if (s === undefined) s = STR.en[k] || k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
+function t(k, ...a) { let s = STR.en[k]; if (s === undefined) s = k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
 
 /* ------------------------------------------------------------ save */
-function applyOpts() { F.opts.lang = p().opt.lang; F.opts.notation = p().opt.notation; document.documentElement.lang = p().opt.lang; document.title = t('gameName'); $('gameName').textContent = t('gameName'); }
-function load() { try { const s = localStorage.getItem(SAVE_KEY); if (s) { G.player = G.deserialize(s); return true; } } catch (e) { console.error(e); } G.player = G.freshPlayer(); if ((navigator.language || '').startsWith('ko')) { p().opt.lang = 'ko'; p().opt.notation = 'ko'; } return false; }
+function applyOpts() { F.opts.notation = p().opt.notation; document.documentElement.lang = 'en'; document.title = t('gameName'); $('gameName').textContent = t('gameName'); }
+// English only: saves from the Korean version switch to English and standard notation
+function englishOnly() { p().opt.lang = 'en'; if (p().opt.notation !== 'sci') p().opt.notation = 'en'; }
+function load() { try { const s = localStorage.getItem(SAVE_KEY); if (s) { G.player = G.deserialize(s); englishOnly(); return true; } } catch (e) { console.error(e); } G.player = G.freshPlayer(); return false; }
 // lastTick = the moment the game has been simulated up to (not 'now': a hidden tab is paused)
 function save() { try { p().lastTick = typeof last === 'number' ? last : Date.now(); localStorage.setItem(SAVE_KEY, G.serialize()); } catch (e) { console.error(e); } }
 const b64e = s => btoa(unescape(encodeURIComponent(s)));
@@ -141,7 +101,6 @@ document.addEventListener('change', e => {
   if (el.type === 'checkbox') setPath(el.dataset.set, el.checked);
   else if (el.tagName === 'SELECT') setPath(el.dataset.set, el.value);
   else { const n = parseFloat(el.value); if (isFinite(n) && n >= 0) setPath(el.dataset.set, n); }
-  if (el.dataset.set === 'opt.lang') p().opt.notation = p().opt.lang === 'ko' ? 'ko' : 'en'; // each language starts on its own notation
   if (el.dataset.set.startsWith('opt.')) { applyOpts(); railSig = ''; openView(cur); }
 });
 
@@ -452,8 +411,8 @@ U.timeline = () => {
 A.replay = i => { talkQ.unshift(+i); if (talkCur === null) nextTalk(); };
 // Help: one section per chapter reached (no spoilers for later chapters)
 function viewHelp() {
-  const ko = p().opt.lang === 'ko', ch = Math.min(G.LAST_CHAPTER, p().chapter);
-  return window.HELP.filter(h => h.ch <= ch).map(h => `<section class="panel help"><h2>${L(h.title)}</h2>${(ko ? h.ko : h.en)(G, x => fmt(x))}</section>`).join('');
+  const ch = Math.min(G.LAST_CHAPTER, p().chapter);
+  return window.HELP.filter(h => h.ch <= ch).map(h => `<section class="panel help"><h2>${L(h.title)}</h2>${h.en(G, x => fmt(x))}</section>`).join('');
 }
 function viewTimeline() { return `<section class="panel"><h2>${t('timeline')}</h2><div data-u="timeline"></div></section>`; }
 U.played = () => t('played', fmtTime(p().time)) + '<br>' + Object.entries(p().chapterTimes).map(([c, s]) => `${t('chapter', c)} · ${fmtTime(s)}`).join('<br>');
@@ -462,10 +421,8 @@ A.exportSave = () => { $('expArea').value = b64e(G.serialize()); $('expArea').se
 A.importSave = () => { try { G.player = G.deserialize(b64d($('expArea').value)); save(); location.reload(); } catch (e) { toast(t('badSave')); } };
 A.hardReset = () => { if (confirm(t('resetQ')) && confirm(t('resetQ2'))) { const opt = p().opt; localStorage.removeItem(SAVE_KEY); G.player = G.freshPlayer(); p().opt = opt; save(); location.reload(); } };
 function viewSettings() {
-  const ko = p().opt.lang === 'ko';
-  const nots = ko ? [['ko', t('notKo')], ['en', t('notEn')], ['sci', t('notSci')]] : [['en', t('notEn')], ['sci', t('notSci')]];
+  const nots = [['en', t('notEn')], ['sci', t('notSci')]];
   return `<div class="cols"><section class="panel"><h2>${t('settings')}</h2>
-    <p><label>${t('language')} <select data-set="opt.lang"><option value="en">English</option><option value="ko">한국어</option></select></label></p>
     <p><label>${t('notation')} <select data-set="opt.notation">${nots.map(n => `<option value="${n[0]}">${n[1]}</option>`).join('')}</select></label></p>
     <p><label><input type="checkbox" data-set="opt.story"> ${t('storyPop')}</label></p>
     <div class="row"><button class="small-btn" data-a="save">${t('save')}</button><button class="small-btn" data-a="exportSave">${t('export')}</button><button class="small-btn" data-a="importSave">${t('import')}</button><button class="small-btn" data-a="hardReset" style="color:var(--bad)">${t('reset')}</button></div>
@@ -479,11 +436,11 @@ const VIEWS = [
   { id: 'network', ch: 4, build: viewNetwork }, { id: 'training', ch: 5, build: viewTraining }, { id: 'mind', ch: 6, build: viewMind },
   { id: 'cosmos', ch: 7, build: viewCosmos },
 ];
-const FOOT = [{ id: 'help', build: viewHelp, sig: () => p().chapter + p().opt.lang + p().opt.notation }, { id: 'timeline', build: viewTimeline }, { id: 'settings', build: viewSettings }];
+const FOOT = [{ id: 'help', build: viewHelp, sig: () => p().chapter + p().opt.notation }, { id: 'timeline', build: viewTimeline }, { id: 'settings', build: viewSettings }];
 let cur = 'tribe', curSig = '', railSig = '';
 const seen = new Set(['tribe']);
 function renderRail() {
-  const ch = p().chapter, sig = ch + p().opt.lang + cur + [...seen].join();
+  const ch = p().chapter, sig = ch + cur + [...seen].join();
   if (sig === railSig) return; railSig = sig;
   $('layers').innerHTML = VIEWS.filter(v => v.ch <= ch).map(v => `<button class="lay ${v.id === cur ? 'on' : ''} ${seen.has(v.id) ? '' : 'fresh'}" data-view="${v.id}">${t(v.id)}</button>`).join(''); // chapters not reached yet stay hidden
   $('railFoot').innerHTML = FOOT.map(v => `<button class="lay ${v.id === cur ? 'on' : ''}" data-view="${v.id}">${t(v.id)}</button>`).join('');
@@ -544,7 +501,7 @@ function renderTalk() {
   const ev = window.TIMELINE[talkCur], line = ev.talk[talkIdx], sp = window.SPEAKERS[line[0]];
   $('talkYear').innerHTML = F.fmtYear(ev.y); $('talkTitle').textContent = L(ev);
   $('talkWho').textContent = L(sp); $('talkWho').style.color = sp.c;
-  $('talkLine').textContent = p().opt.lang === 'ko' ? line[2] : line[1];
+  $('talkLine').textContent = line[1];
   $('talkSkip').textContent = t('skip');
   $('talk').classList.remove('hidden');
 }

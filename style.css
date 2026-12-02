@@ -1,7 +1,7 @@
 :root {
   --bg: #1b1814; --panel: #231f1a; --panel2: #2a251f; --line: #3a332b; --text: #ece3d4; --dim: #a1968a; --faint: #6f665c;
   --acc: #e3a76f; --good: #9cc58f; --bad: #e08a7a;
-  --font: "Nunito", "Gowun Dodum", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font: "Nunito", system-ui, sans-serif;
 }
 body[data-era="1"] { --acc: #e3a76f; }
 body[data-era="2"] { --acc: #d98b6a; }
@@ -11,7 +11,6 @@ body[data-era="5"] { --acc: #8fa8e8; }
 body[data-era="6"] { --acc: #d68fb4; }
 body[data-era="7"] { --acc: #7fa6d9; }
 body[data-era="8"] { --acc: #e6cf87; }
-html[lang="ko"] { --font: "Gowun Dodum", "Nunito", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
 sup { font-size: .68em; line-height: 0; position: relative; top: -.15em; }

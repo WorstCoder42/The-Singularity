@@ -1,13 +1,12 @@
-/* Number, time and year formatting (English / Korean). Output is HTML (exponents use <sup>). */
+/* Number, time and year formatting. Output is HTML (exponents use <sup>). */
 (function (root) {
 'use strict';
 const Decimal = root.Decimal;
 const D = x => (x instanceof Decimal ? x : new Decimal(x));
-const opts = { lang: 'en', notation: 'en' }; // notation: 'en' | 'ko' | 'sci'
+const opts = { notation: 'en' }; // notation: 'en' | 'sci'
 
 const EN = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-const KO = ['', '만', '억', '조', '경', '해', '자', '양', '구', '간', '정', '재', '극', '항하사', '아승기', '나유타', '불가사의', '무량대수'];
-const EN_LIMIT = 1e36, KO_LIMIT = 1e72, SCI_FROM = 1e4, EXP_PLAIN = 1e9;
+const EN_LIMIT = 1e36, SCI_FROM = 1e4, EXP_PLAIN = 1e9;
 
 const trim = s => (s.indexOf('.') >= 0 ? s.replace(/\.?0+$/, '') : s);
 const floorTo = (n, d) => { const p = Math.pow(10, d); return Math.floor(n * p + 1e-9) / p; };
@@ -28,18 +27,6 @@ function enSuffix(n, exp) {
   m = floorTo(m, dec);
   if (m >= 1000) { k++; m = floorTo(m / 1000, exp ? 3 : 1); }
   return trim(m.toFixed(dec)) + ' ' + EN[k];
-}
-function koUnits(n) {
-  let k = Math.floor(Math.log10(n) / 4);
-  const unit = Math.pow(10, 4 * k);
-  let top = Math.floor(n / unit + 1e-9);
-  if (top >= 10000) { k++; return koUnits(Math.pow(10, 4 * k)); }
-  let s = top + KO[k];
-  if (k >= 1) {
-    const next = Math.floor((n - top * unit) / (unit / 1e4) + 1e-6);
-    if (next > 0 && next < 10000) s += next + KO[k - 1];
-  }
-  return s;
 }
 function sci(x, exp) {
   const L = x.log10();
@@ -64,29 +51,22 @@ function fmt(x, exp) {
   const plainLimit = n === 'en' ? 1000 : SCI_FROM;
   if (x.lt(plainLimit)) return plain(x.toNumber());
   if (n === 'en' && x.lt(EN_LIMIT)) return enSuffix(x.toNumber(), exp);
-  if (n === 'ko' && x.lt(KO_LIMIT)) return koUnits(x.toNumber());
   return sci(x, exp);
 }
 // integer-ish counts (levels, people) keep full digits below 1e6
-function fmtInt(x) { x = D(x); return x.lt(1e6) && opts.notation !== 'ko' ? commas(x.toNumber()) : (x.lt(1e4) ? commas(x.toNumber()) : fmt(x)); }
+function fmtInt(x) { x = D(x); return x.lt(1e6) ? commas(x.toNumber()) : fmt(x); }
 function fmtTime(s) {
-  const ko = opts.lang === 'ko';
   if (!isFinite(s)) return '∞';
-  if (s < 60) return Math.floor(s) + (ko ? '초' : 's');
-  if (s < 3600) return Math.floor(s / 60) + (ko ? '분 ' : 'm ') + Math.floor(s % 60) + (ko ? '초' : 's');
-  if (s < 86400) return Math.floor(s / 3600) + (ko ? '시간 ' : 'h ') + Math.floor(s % 3600 / 60) + (ko ? '분' : 'm');
-  return Math.floor(s / 86400) + (ko ? '일 ' : 'd ') + Math.floor(s % 86400 / 3600) + (ko ? '시간' : 'h');
+  if (s < 60) return Math.floor(s) + 's';
+  if (s < 3600) return Math.floor(s / 60) + 'm ' + Math.floor(s % 60) + 's';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm';
+  return Math.floor(s / 86400) + 'd ' + Math.floor(s % 86400 / 3600) + 'h';
 }
 function fmtYear(y) {
-  const ko = opts.lang === 'ko';
-  if (y >= 1e7) return ko ? fmt(y) + '년' : 'Year ' + fmt(y);
-  if (y < 1) {
-    const b = Math.max(1, Math.round(-y));
-    if (ko) return '기원전 ' + (b >= 1e4 ? koUnits(b) : b) + '년';
-    return commas(b) + ' BC';
-  }
+  if (y >= 1e7) return 'Year ' + fmt(y);
+  if (y < 1) return commas(Math.max(1, Math.round(-y))) + ' BC';
   const v = Math.floor(y);
-  return ko ? v + '년' : 'Year ' + (v < 10000 ? String(v) : commas(v));
+  return 'Year ' + (v < 10000 ? String(v) : commas(v));
 }
 // additive bonus (fraction): under 100% as a percentage, from 100% as +Nx
 function add(frac) { return frac < 1 ? '+' + Math.floor(frac * 100 + 1e-9) + '%' : '+' + fmt(frac) + 'x'; }

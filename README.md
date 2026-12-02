@@ -1,8 +1,8 @@
-# The Singularity (특이점은 온다)
+# The Singularity
 
 A text-based incremental game about the evolution of intelligence: from the first human thoughts 300,000 years ago, through the Singularity, to a universe that thinks. Its structure follows The Prestige Tree (upgrades and buyables), and every layer adds its own mechanic. Numbers grow into the tens of thousands of digits and, through Cognition, toward tetration, using [break_eternity.js](https://github.com/Patashu/break_eternity.js), which is bundled as `break_eternity.min.js`.
 
-**Play:** open `index.html`. The game saves automatically and keeps progressing while closed. It is available in English and Korean, with English, Korean (만·억·조) or scientific number notation.
+**Play:** open `index.html`. The game saves automatically and keeps progressing while closed. It is in English, with standard (K, M, B…) or scientific number notation.
 
 | # | Layer | Years | Core mechanic | Sub-systems opened during the chapter |
 |---|-------|-------|---------------|----------------------------------------|

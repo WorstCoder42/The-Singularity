@@ -1,5 +1,5 @@
 /* ===================================================================
-   THE SINGULARITY (특이점은 온다) — core logic (no DOM). Runs in the browser and in Node.
+   THE SINGULARITY — core logic (no DOM). Runs in the browser and in Node.
    Layers: Tribe → Canon (Knowledge) → Experiments (Science) → Network (Data)
            → Training (Compute) → Mind (Intelligence) → Cosmos
    Every chapter also has sub-systems that open partway through it (see SYS).
@@ -12,7 +12,7 @@ const P10 = x => Decimal.pow(10, x);
 const lg = x => { const d = D(x); return d.lte(0) ? -Infinity : d.log10().toNumber(); };
 const lg1 = x => Math.max(0, lg(D(x).add(1)));
 const fmt = (x, e) => F.fmt(x, e);
-const tx = (en, ko) => ({ en, ko });
+const tx = en => ({ en }); // text objects keep the { en } shape the UI reads
 const x_ = v => '×' + fmt(v);
 const e_ = v => '^' + (+v).toFixed(3);
 // softcap: past 10^start the effect grows at the given power (in log space)
@@ -145,17 +145,17 @@ const sysEff = id => (sysOn(id) && SY[id].eff ? SY[id].eff() : null);
    Population grows only while people forage; only thinkers think.
    ================================================================= */
 const TRIBE_UPGS = [
-  { id: 'u1', cost: 1e2, name: tx('Control of Fire', '불의 사용'), desc: tx('Thoughts ×2', '생각 ×2') },
-  { id: 'u2', cost: 6.25e2, name: tx('Language', '언어'), desc: tx('Thoughts boost themselves', '생각이 생각을 키운다'), eff: () => 1 + lg1(player.T), fx: x_ },
-  { id: 'u3', cost: 3e3, name: tx('Shell Beads', '조개 구슬'), desc: tx('Growth ×2.5', '인구 증가 ×2.5') },
-  { id: 'u4', cost: 1.5e4, name: tx('Ochre Symbols', '황토 상징'), desc: tx('Population boosts Thoughts', '인구가 생각을 늘림'), eff: () => Math.pow(Math.max(1, player.pop), 0.25), fx: x_ },
-  { id: 'u5', cost: 7.5e4, name: tx('Spear-thrower', '투창기'), desc: tx('Tribe cap ×2', '인구 한도 ×2') },
-  { id: 'u6', cost: 3.75e5, name: tx('Cave Painting', '동굴 벽화'), desc: tx('Thoughts +25% per discovery made', '발견 하나당 생각 +25%'), eff: () => 0.25 * nTribe(), fx: v => x_(1 + v) },
-  { id: 'u7', cost: 1.75e6, name: tx('Music', '음악'), desc: tx('Thoughts ×3', '생각 ×3') },
-  { id: 'u8', cost: 8.75e6, name: tx('Domestic Dogs', '개의 가축화'), desc: tx('Cap ×2, growth ×2', '한도 ×2, 증가 ×2') },
-  { id: 'u9', cost: 5e7, name: tx('Agriculture', '농경'), desc: tx('Cap ×8: villages', '한도 ×8: 마을의 탄생') },
-  { id: 'u10', cost: 3e8, name: tx('Pottery', '토기'), desc: tx('Thoughts ×5', '생각 ×5') },
-  { id: 'u11', cost: 2e9, name: tx('Tally Marks', '눈금 새김'), desc: tx('Thoughts ×2', '생각 ×2') },
+  { id: 'u1', cost: 1e2, name: tx('Control of Fire',0), desc: tx('Thoughts ×2',0) },
+  { id: 'u2', cost: 6.25e2, name: tx('Language',0), desc: tx('Thoughts boost themselves',0), eff: () => 1 + lg1(player.T), fx: x_ },
+  { id: 'u3', cost: 3e3, name: tx('Shell Beads',0), desc: tx('Growth ×2.5',0) },
+  { id: 'u4', cost: 1.5e4, name: tx('Ochre Symbols',0), desc: tx('Population boosts Thoughts',0), eff: () => Math.pow(Math.max(1, player.pop), 0.25), fx: x_ },
+  { id: 'u5', cost: 7.5e4, name: tx('Spear-thrower',0), desc: tx('Tribe cap ×2',0) },
+  { id: 'u6', cost: 3.75e5, name: tx('Cave Painting',0), desc: tx('Thoughts +25% per discovery made',0), eff: () => 0.25 * nTribe(), fx: v => x_(1 + v) },
+  { id: 'u7', cost: 1.75e6, name: tx('Music',0), desc: tx('Thoughts ×3',0) },
+  { id: 'u8', cost: 8.75e6, name: tx('Domestic Dogs',0), desc: tx('Cap ×2, growth ×2',0) },
+  { id: 'u9', cost: 5e7, name: tx('Agriculture',0), desc: tx('Cap ×8: villages',0) },
+  { id: 'u10', cost: 3e8, name: tx('Pottery',0), desc: tx('Thoughts ×5',0) },
+  { id: 'u11', cost: 2e9, name: tx('Tally Marks',0), desc: tx('Thoughts ×2',0) },
 ];
 const TU = Object.fromEntries(TRIBE_UPGS.map(u => [u.id, u]));
 const hasU = id => !!player.u[id];
@@ -196,19 +196,19 @@ function autoShare() { return player.pop / popCap() < 0.9 ? 0.15 : maxShare(); }
    CHAPTER 2 — THE CANON (Knowledge)  + Treasury (Gold) from Coinage
    ================================================================= */
 const DISCS = [
-  { id: 'd1', cost: 1, name: tx('Cuneiform', '쐐기문자'), desc: tx('Thoughts ×(grows while on a tablet, up to ×100)', '생각 ×(석판에 있는 동안 성장, 최대 ×100)'),
+  { id: 'd1', cost: 1, name: tx('Cuneiform',0), desc: tx('Thoughts ×(grows while on a tablet, up to ×100)',0),
     eff: () => Math.min(100, Math.pow(1 + (player.canonT.d1 || 0) / 10, 0.8)), fx: x_ },
-  { id: 'd2', cost: 3, name: tx('The Wheel', '바퀴'), desc: tx('Foragers think at half strength; tribe cap ×10', '채집자도 절반만큼 생각한다. 인구 한도 ×10') },
-  { id: 'd3', cost: 100, name: tx('Bronze', '청동'), desc: tx('Every Shelter level also gives Thoughts ×1.2', '거처 레벨마다 생각도 ×1.2'), eff: () => Math.pow(1.2, player.b.shelter), fx: x_ },
-  { id: 'd4', cost: 3e3, name: tx('Code of Laws', '법전'), desc: tx('Inscribing counts the most Thoughts reached this run; Knowledge ×√(Inscriptions + 1)', '기록 기준이 이번 회차 최고 생각이 된다. 지식 ×√(기록 횟수 + 1)'), eff: () => Math.sqrt(player.insc + 1), fx: x_ },
-  { id: 'd5', cost: 1e5, name: tx('Mathematics', '수학'), desc: tx('Thoughts ×Knowledge^0.2', '생각 ×지식^0.2'), eff: () => player.K.add(1).pow(0.2), fx: x_ },
-  { id: 'd6', cost: 1e7, name: tx('Astronomy', '천문학'), desc: tx('Thoughts ×100; ×10,000 beside Mathematics', '생각 ×100, 수학과 함께면 ×10,000'), eff: () => (inCanon('d5') ? 1e4 : 100), fx: x_ },
-  { id: 'd7', cost: 1e10, name: tx('Philosophy', '철학'), desc: tx('The Knowledge bonus counts everything earned this Revolution, and its exponent becomes 0.6', '지식 보너스가 이번 혁명에서 얻은 지식 전체를 기준으로 하고, 지수가 0.6이 된다') },
-  { id: 'd8', cost: 1e13, name: tx('Iron', '철기'), desc: tx('Shelters scale ×3.2 → ×2.4; Stone Tools ×1.4 → ×2', '거처 비용 증가 ×3.2 → ×2.4, 석기 ×1.4 → ×2') },
-  { id: 'd9', cost: 1e17, name: tx('Coinage', '화폐'), desc: tx('Opens the Treasury: Knowledge mints Gold', '국고 개방: 지식이 금을 만든다') },
-  { id: 'd10', cost: 1e22, name: tx('Paper', '종이'), desc: tx('Thoughts ×(discoveries owned)^(discoveries owned ÷ 2)', '생각 ×(보유 발견 수)^(보유 발견 수 ÷ 2)'), eff: () => Math.pow(nDisc(), nDisc() / 2), fx: x_ },
-  { id: 'd11', cost: 1e28, name: tx('Zero', '영(0)'), desc: tx('Knowledge ×3 per tablet', '석판 하나당 지식 ×3'), eff: () => Math.pow(3, canonSlots()), fx: x_ },
-  { id: 'd12', cost: 1e35, name: tx('Printing Press', '인쇄술'), desc: tx('Knowledge ×1000. Discoveries off the tablets still give 10% of their effect', '지식 ×1000. 석판에 없는 발견도 효과의 10%를 낸다') },
+  { id: 'd2', cost: 3, name: tx('The Wheel',0), desc: tx('Foragers think at half strength; tribe cap ×10',0) },
+  { id: 'd3', cost: 100, name: tx('Bronze',0), desc: tx('Every Shelter level also gives Thoughts ×1.2',0), eff: () => Math.pow(1.2, player.b.shelter), fx: x_ },
+  { id: 'd4', cost: 3e3, name: tx('Code of Laws',0), desc: tx('Inscribing counts the most Thoughts reached this run; Knowledge ×√(Inscriptions + 1)',0), eff: () => Math.sqrt(player.insc + 1), fx: x_ },
+  { id: 'd5', cost: 1e5, name: tx('Mathematics',0), desc: tx('Thoughts ×Knowledge^0.2',0), eff: () => player.K.add(1).pow(0.2), fx: x_ },
+  { id: 'd6', cost: 1e7, name: tx('Astronomy',0), desc: tx('Thoughts ×100; ×10,000 beside Mathematics',0), eff: () => (inCanon('d5') ? 1e4 : 100), fx: x_ },
+  { id: 'd7', cost: 1e10, name: tx('Philosophy',0), desc: tx('The Knowledge bonus counts everything earned this Revolution, and its exponent becomes 0.6',0) },
+  { id: 'd8', cost: 1e13, name: tx('Iron',0), desc: tx('Shelters scale ×3.2 → ×2.4; Stone Tools ×1.4 → ×2',0) },
+  { id: 'd9', cost: 1e17, name: tx('Coinage',0), desc: tx('Opens the Treasury: Knowledge mints Gold',0) },
+  { id: 'd10', cost: 1e22, name: tx('Paper',0), desc: tx('Thoughts ×(discoveries owned)^(discoveries owned ÷ 2)',0), eff: () => Math.pow(nDisc(), nDisc() / 2), fx: x_ },
+  { id: 'd11', cost: 1e28, name: tx('Zero',0), desc: tx('Knowledge ×3 per tablet',0), eff: () => Math.pow(3, canonSlots()), fx: x_ },
+  { id: 'd12', cost: 1e35, name: tx('Printing Press',0), desc: tx('Knowledge ×1000. Discoveries off the tablets still give 10% of their effect',0) },
 ];
 const DU_ = Object.fromEntries(DISCS.map(d => [d.id, d]));
 const ownDisc = id => !!player.disc[id];
@@ -252,12 +252,12 @@ const KB = { scr: [Math.log10(3), Math.log10(8), 6, 0], gran: [Math.log10(2), Ma
 const kbCost = (k, l) => costLog(KB[k][0], KB[k][1], l, KB[k][3]);
 function buyKb(k, max) { return buyGeneric('K', KB[k][0], KB[k][1], () => player.kb[k], v => player.kb[k] = v, max, KB[k][2], KB[k][3]); }
 const INSC_MS = [
-  { n: 3, id: 't10', d: tx('Thoughts ×10', '생각 ×10') },
-  { n: 6, id: 'half', d: tx('Runs start with a half-full tribe', '인구 절반으로 시작') },
-  { n: 10, id: 'keepU', d: tx('Keep tribal discoveries', '부족의 발견 유지') },
-  { n: 12, id: 'split', d: tx('Division of labour: automatic split', '분업: 자동 배분') },
-  { n: 15, id: 'aShel', d: tx('Autobuy Shelters', '거처 자동 구매') },
-  { n: 20, id: 'aTool', d: tx('Autobuy Stone Tools', '석기 자동 구매') },
+  { n: 3, id: 't10', d: tx('Thoughts ×10',0) },
+  { n: 6, id: 'half', d: tx('Runs start with a half-full tribe',0) },
+  { n: 10, id: 'keepU', d: tx('Keep tribal discoveries',0) },
+  { n: 12, id: 'split', d: tx('Division of labour: automatic split',0) },
+  { n: 15, id: 'aShel', d: tx('Autobuy Shelters',0) },
+  { n: 20, id: 'aTool', d: tx('Autobuy Stone Tools',0) },
 ];
 const inscMs = i => player.insc >= INSC_MS[i].n;
 const inscHas = id => player.insc >= INSC_MS.find(m => m.id === id).n;
@@ -275,22 +275,22 @@ function doInscribe() {
   resetInsc(); return true;
 }
 defSys({
-  id: 'gold', ch: 2, layer: 2, unlock: () => ownDisc('d9'), how: tx('Discover Coinage', '화폐 발견'),
+  id: 'gold', ch: 2, layer: 2, unlock: () => ownDisc('d9'), how: tx('Discover Coinage',0),
   keepU: () => revHas('keepW'), keepB: () => revHas('keepGold'), keepR: () => (revHas('keepGold') ? 0.1 : 0),
-  name: tx('Treasury', '국고'), res: tx('Gold', '금'),
+  name: tx('Treasury',0), res: tx('Gold',0),
   rate: () => { let r = D(0.2 * Math.pow(lg1(player.K), 2)).mul(Decimal.pow(2, sL('gold', 'mk'))); if (sU('gold', 'w3')) r = r.mul(Math.max(1, player.b.shelter)); return r; },
-  effTxt: () => tx(`Gold per second = 0.2 × log(Knowledge)² × Markets`, `초당 금 = 0.2 × log(지식)² × 시장`),
+  effTxt: () => tx(`Gold per second = 0.2 × log(Knowledge)² × Markets`,0),
   buys: [
-    { id: 'mk', base: 1, inc: 0.5, q: 0.02, name: tx('Markets', '시장'), desc: tx('Gold ×2', '금 ×2') },
-    { id: 'mi', base: 2, inc: 0.8, q: 0.03, name: tx('Mints', '조폐소'), desc: tx('Knowledge ×Gold^0.02 per level', '레벨마다 지식 ×금^0.02'), eff: () => sR('gold').add(1).pow(0.02 * sL('gold', 'mi')), fx: x_ },
+    { id: 'mk', base: 1, inc: 0.5, q: 0.02, name: tx('Markets',0), desc: tx('Gold ×2',0) },
+    { id: 'mi', base: 2, inc: 0.8, q: 0.03, name: tx('Mints',0), desc: tx('Knowledge ×Gold^0.02 per level',0), eff: () => sR('gold').add(1).pow(0.02 * sL('gold', 'mi')), fx: x_ },
   ],
   upgs: [
-    { id: 'w1', cost: 2, name: tx('Hanging Gardens', '공중 정원'), desc: tx('Tribe cap ×1000, growth ×10', '인구 한도 ×1000, 증가 ×10') },
-    { id: 'w2', cost: 3, name: tx('Great Pyramid', '대피라미드'), desc: tx('Every Shelter level also gives Thoughts ×1.15', '거처 레벨마다 생각 ×1.15'), eff: () => Math.pow(1.15, player.b.shelter), fx: x_ },
-    { id: 'w3', cost: 4.5, name: tx('Colossus', '거상'), desc: tx('Gold ×Shelter level', '금 ×거처 레벨') },
-    { id: 'w4', cost: 6, name: tx('Lighthouse', '등대'), desc: tx('+1 Canon tablet', '정전 석판 +1') },
-    { id: 'w5', cost: 8, name: tx('Great Library', '대도서관'), desc: tx('Knowledge ×Gold^0.3', '지식 ×금^0.3'), eff: () => sR('gold').add(1).pow(0.3), fx: x_ },
-    { id: 'w6', cost: 10, name: tx('Terracotta Army', '병마용'), desc: tx('Thoughts ^1.05', '생각 ^1.05') },
+    { id: 'w1', cost: 2, name: tx('Hanging Gardens',0), desc: tx('Tribe cap ×1000, growth ×10',0) },
+    { id: 'w2', cost: 3, name: tx('Great Pyramid',0), desc: tx('Every Shelter level also gives Thoughts ×1.15',0), eff: () => Math.pow(1.15, player.b.shelter), fx: x_ },
+    { id: 'w3', cost: 4.5, name: tx('Colossus',0), desc: tx('Gold ×Shelter level',0) },
+    { id: 'w4', cost: 6, name: tx('Lighthouse',0), desc: tx('+1 Canon tablet',0) },
+    { id: 'w5', cost: 8, name: tx('Great Library',0), desc: tx('Knowledge ×Gold^0.3',0), eff: () => sR('gold').add(1).pow(0.3), fx: x_ },
+    { id: 'w6', cost: 10, name: tx('Terracotta Army',0), desc: tx('Thoughts ^1.05',0) },
   ],
 });
 
@@ -298,12 +298,12 @@ defSys({
    CHAPTER 3 — EXPERIMENTS (Science)  + Industry (Energy) and Patents
    ================================================================= */
 const EXPS = [
-  { g0: 80, name: tx('Geocentrism', '천동설'), rule: tx('Tribe cap fixed at 50', '인구 한도 50 고정'), reward: tx('Shelter effect +0.3', '거처 효과 +0.3') },
-  { g0: 74, name: tx('Alchemy', '연금술'), rule: tx('The Canon is silent', '정전이 작동하지 않음'), reward: tx('+1 Canon tablet (up to 3)', '정전 석판 +1 (최대 3)') },
-  { g0: 78, name: tx('Miasma', '독기론'), rule: tx('Thoughts ^0.75', '생각 ^0.75'), reward: tx('Thoughts exponent +0.04', '생각 지수 +0.04') },
-  { g0: 70, name: tx('Censorship', '검열'), rule: tx('Knowledge does nothing; no Inscribing', '지식 효과 없음, 기록 불가'), reward: tx('Knowledge ×1000', '지식 ×1000') },
-  { g0: 84, name: tx('Phlogiston', '플로지스톤'), rule: tx('Tribe costs scale 50% faster', '부족 비용 증가 50% 가속'), reward: tx('Tribe cost scaling −4%; Energy ×10', '부족 비용 증가 −4%, 에너지 ×10') },
-  { g0: 90, name: tx('Luddism', '러다이트'), rule: tx('At most 30% may think', '사색가 최대 30%'), reward: tx('Science ×(completions + 1)²', '과학 ×(완료 횟수 + 1)²') },
+  { g0: 80, name: tx('Geocentrism',0), rule: tx('Tribe cap fixed at 50',0), reward: tx('Shelter effect +0.3',0) },
+  { g0: 74, name: tx('Alchemy',0), rule: tx('The Canon is silent',0), reward: tx('+1 Canon tablet (up to 3)',0) },
+  { g0: 78, name: tx('Miasma',0), rule: tx('Thoughts ^0.75',0), reward: tx('Thoughts exponent +0.04',0) },
+  { g0: 70, name: tx('Censorship',0), rule: tx('Knowledge does nothing; no Inscribing',0), reward: tx('Knowledge ×1000',0) },
+  { g0: 84, name: tx('Phlogiston',0), rule: tx('Tribe costs scale 50% faster',0), reward: tx('Tribe cost scaling −4%; Energy ×10',0) },
+  { g0: 90, name: tx('Luddism',0), rule: tx('At most 30% may think',0), reward: tx('Science ×(completions + 1)²',0) },
 ];
 const EXP_GM = 1.55;
 const inExp = i => player.exps.includes(i);
@@ -337,16 +337,16 @@ function revGain() {
   return g.floor();
 }
 const SCI_UPGS = [
-  { id: 's1', cost: 1e3, name: tx('Controlled Study', '대조 실험'), desc: tx('Run two experiments at once', '실험 두 개 동시 진행') },
-  { id: 's2', cost: 1e4, name: tx('Steam Power', '증기력'), desc: tx('Opens Industry: factories make Energy', '산업 개방: 공장이 에너지를 만든다') },
-  { id: 's3', cost: 3.16e6, name: tx('Calculus', '미적분'), desc: tx('Revolutions count the most Thoughts reached this Revolution; Science ×(Revolutions + 1)', '혁명 기준이 이번 혁명 최고 생각이 된다. 과학 ×(혁명 횟수 + 1)') },
-  { id: 's4', cost: 1e10, name: tx('Newtonian Mechanics', '뉴턴 역학'), desc: tx('Thoughts ^1.1', '생각 ^1.1') },
-  { id: 's5', cost: 1e23, name: tx('Scientific Method', '과학적 방법'), desc: tx('Science ×2 per experiment completion; completing one also grants a Revolution\'s worth of Science', '실험 완료마다 과학 ×2, 완료할 때 혁명 한 번만큼의 과학도 얻는다'), eff: () => Math.pow(2, totalComp()), fx: x_ },
-  { id: 's6', cost: 3.16e30, name: tx('Germ Theory', '세균설'), desc: tx('Tribe cap ×10⁶, growth ×10, no slowdown near the cap', '인구 한도 ×10⁶, 증가 ×10, 한도 근처에서도 느려지지 않음') },
-  { id: 's7', cost: 3.16e35, name: tx('Electricity', '전기'), desc: tx('Opens Patents (paid with Energy); Telegraph levels also count as Railway levels', '특허 개방 (에너지로 구매), 전신 레벨이 철도 레벨로도 계산된다') },
-  { id: 's8', cost: 3.16e48, name: tx('Evolution', '진화론'), desc: tx('Thoughts ×(completions + 1)^completions', '생각 ×(완료 횟수 + 1)^완료 횟수'), eff: () => Decimal.pow(totalComp() + 1, totalComp()), fx: x_ },
-  { id: 's9', cost: 3.16e50, name: tx('Electromagnetism', '전자기학'), desc: tx('Experiment goals 15% lower (in orders of magnitude)', '실험 목표가 (자릿수 기준) 15% 낮아진다') },
-  { id: 's10', cost: 1e55, name: tx('Thermodynamics', '열역학'), desc: tx('Energy effect exponent 0.5 → 0.8', '에너지 효과 지수 0.5 → 0.8') },
+  { id: 's1', cost: 1e3, name: tx('Controlled Study',0), desc: tx('Run two experiments at once',0) },
+  { id: 's2', cost: 1e4, name: tx('Steam Power',0), desc: tx('Opens Industry: factories make Energy',0) },
+  { id: 's3', cost: 3.16e6, name: tx('Calculus',0), desc: tx('Revolutions count the most Thoughts reached this Revolution; Science ×(Revolutions + 1)',0) },
+  { id: 's4', cost: 1e10, name: tx('Newtonian Mechanics',0), desc: tx('Thoughts ^1.1',0) },
+  { id: 's5', cost: 1e23, name: tx('Scientific Method',0), desc: tx('Science ×2 per experiment completion; completing one also grants a Revolution\'s worth of Science',0), eff: () => Math.pow(2, totalComp()), fx: x_ },
+  { id: 's6', cost: 3.16e30, name: tx('Germ Theory',0), desc: tx('Tribe cap ×10⁶, growth ×10, no slowdown near the cap',0) },
+  { id: 's7', cost: 3.16e35, name: tx('Electricity',0), desc: tx('Opens Patents (paid with Energy); Telegraph levels also count as Railway levels',0) },
+  { id: 's8', cost: 3.16e48, name: tx('Evolution',0), desc: tx('Thoughts ×(completions + 1)^completions',0), eff: () => Decimal.pow(totalComp() + 1, totalComp()), fx: x_ },
+  { id: 's9', cost: 3.16e50, name: tx('Electromagnetism',0), desc: tx('Experiment goals 15% lower (in orders of magnitude)',0) },
+  { id: 's10', cost: 1e55, name: tx('Thermodynamics',0), desc: tx('Energy effect exponent 0.5 → 0.8',0) },
 ];
 const SU_ = Object.fromEntries(SCI_UPGS.map(u => [u.id, u]));
 const hasSU = id => !!player.su[id];
@@ -355,14 +355,14 @@ const SB = { steam: [0, Math.log10(3)], rail: [Math.log10(2), Math.log10(3)], te
 const sbCost = (k, l) => costLog(SB[k][0], SB[k][1], l, SQ);
 function buySb(k, max) { return buyGeneric('S', SB[k][0], SB[k][1], () => player.sb[k], v => player.sb[k] = v, max, undefined, SQ); }
 const REV_MS = [
-  { n: 2, id: 'keepScr', d: tx('Keep Scriptoria', '필사실 유지') },
-  { n: 4, id: 'k5', d: tx('Knowledge gain ×5', '지식 획득 ×5') },
-  { n: 5, id: 'keepW', d: tx('Keep Wonders (Treasury upgrades)', '불가사의(국고 업그레이드) 유지') },
-  { n: 7, id: 'passK', d: tx('Gain 10% of Inscribe Knowledge per second', '초당 기록 지식의 10% 획득') },
-  { n: 10, id: 'autoInsc', d: tx('Unlock auto-Inscribe', '자동 기록 해금') },
-  { n: 12, id: 'keepGold', d: tx('Keep Markets, Mints and 10% of your Gold', '시장, 조폐소와 금의 10% 유지') },
-  { n: 14, id: 'autoKb', d: tx('Autobuy Knowledge buildings', '지식 건물 자동 구매') },
-  { n: 20, id: 'slot', d: tx('+1 Canon tablet', '정전 석판 +1') },
+  { n: 2, id: 'keepScr', d: tx('Keep Scriptoria',0) },
+  { n: 4, id: 'k5', d: tx('Knowledge gain ×5',0) },
+  { n: 5, id: 'keepW', d: tx('Keep Wonders (Treasury upgrades)',0) },
+  { n: 7, id: 'passK', d: tx('Gain 10% of Inscribe Knowledge per second',0) },
+  { n: 10, id: 'autoInsc', d: tx('Unlock auto-Inscribe',0) },
+  { n: 12, id: 'keepGold', d: tx('Keep Markets, Mints and 10% of your Gold',0) },
+  { n: 14, id: 'autoKb', d: tx('Autobuy Knowledge buildings',0) },
+  { n: 20, id: 'slot', d: tx('+1 Canon tablet',0) },
 ];
 const revMs = i => player.revs >= REV_MS[i].n;
 const revHas = id => player.revs >= REV_MS.find(m => m.id === id).n;
@@ -387,10 +387,10 @@ function checkExps() {
 }
 const energyExp = () => (hasSU('s10') ? 0.8 : 0.5) + 0.05 * sL('energy', 'grid');
 defSys({
-  id: 'energy', ch: 3, layer: 3, unlock: () => hasSU('s2'), how: tx('Buy Steam Power', '증기력 구매'),
-  upgReq: tx('Needs Electricity', '전기 필요'),
+  id: 'energy', ch: 3, layer: 3, unlock: () => hasSU('s2'), how: tx('Buy Steam Power',0),
+  upgReq: tx('Needs Electricity',0),
   keepU: () => digHas('keepPat'), keepB: () => digHas('keepInd'), keepR: () => (digHas('keepInd') ? 0.1 : 0),
-  name: tx('Industry', '산업'), res: tx('Energy', '에너지'),
+  name: tx('Industry',0), res: tx('Energy',0),
   rate: () => {
     let r = Decimal.pow(2, sL('energy', 'coal')).mul(Decimal.pow(3, sL('energy', 'fac'))).mul(Decimal.pow(1.5, player.sb.steam)).mul(Math.pow(10, player.expC[4]));
     if (sU('energy', 'p4')) r = r.mul(lg1(player.S) + 1);
@@ -398,19 +398,19 @@ defSys({
     return r;
   },
   eff: () => sR('energy').add(1).pow(energyExp()),
-  effTxt: () => tx(`Thoughts ×Energy^${energyExp().toFixed(2)} = ×${fmt(sysEff('energy'))}. Every Steam Engine also gives Energy ×1.5`, `생각 ×에너지^${energyExp().toFixed(2)} = ×${fmt(sysEff('energy'))}. 증기기관 레벨마다 에너지도 ×1.5`),
+  effTxt: () => tx(`Thoughts ×Energy^${energyExp().toFixed(2)} = ×${fmt(sysEff('energy'))}. Every Steam Engine also gives Energy ×1.5`,0),
   buys: [
-    { id: 'coal', cur: 'S', base: 2, inc: 0.7, q: 0.03, name: tx('Coal Mines', '탄광'), desc: tx('Energy ×2 (paid with Science)', '에너지 ×2 (과학으로 구매)') },
-    { id: 'fac', base: 1, inc: () => (sU('energy', 'p3') ? 0.5 : 1), q: 0.05, name: tx('Factories', '공장'), desc: tx('Energy ×3', '에너지 ×3') },
-    { id: 'grid', base: 4, inc: 2, q: 0.1, max: 10, name: tx('Power Grid', '전력망'), desc: tx('Energy effect exponent +0.05', '에너지 효과 지수 +0.05') },
+    { id: 'coal', cur: 'S', base: 2, inc: 0.7, q: 0.03, name: tx('Coal Mines',0), desc: tx('Energy ×2 (paid with Science)',0) },
+    { id: 'fac', base: 1, inc: () => (sU('energy', 'p3') ? 0.5 : 1), q: 0.05, name: tx('Factories',0), desc: tx('Energy ×3',0) },
+    { id: 'grid', base: 4, inc: 2, q: 0.1, max: 10, name: tx('Power Grid',0), desc: tx('Energy effect exponent +0.05',0) },
   ],
   upgs: [
-    { id: 'p1', cost: 8, req: () => hasSU('s7'), name: tx('Light Bulb', '전구'), desc: tx('Tribe cap ×1000; Thoughts ×10', '인구 한도 ×1000, 생각 ×10') },
-    { id: 'p2', cost: 13, req: () => hasSU('s7'), name: tx('Phonograph', '축음기'), desc: tx('Knowledge ×Energy^0.2', '지식 ×에너지^0.2'), eff: () => sR('energy').add(1).pow(0.2), fx: x_ },
-    { id: 'p3', cost: 19, req: () => hasSU('s7'), name: tx('Assembly Line', '조립 라인'), desc: tx('Factory cost scaling halved', '공장 비용 증가 절반') },
-    { id: 'p4', cost: 26, req: () => hasSU('s7'), name: tx('Dynamo', '발전기'), desc: tx('Energy ×(digits of Science)', '에너지 ×(과학 자릿수)'), eff: () => lg1(player.S) + 1, fx: x_ },
-    { id: 'p5', cost: 34, req: () => hasSU('s7'), name: tx('Internal Combustion', '내연기관'), desc: tx('Railways ×3 → ×10', '철도 ×3 → ×10') },
-    { id: 'p6', cost: 43, req: () => hasSU('s7'), name: tx('Radioactivity', '방사능'), desc: tx('Energy ×3 per experiment completion', '실험 완료마다 에너지 ×3'), eff: () => Decimal.pow(3, totalComp()), fx: x_ },
+    { id: 'p1', cost: 8, req: () => hasSU('s7'), name: tx('Light Bulb',0), desc: tx('Tribe cap ×1000; Thoughts ×10',0) },
+    { id: 'p2', cost: 13, req: () => hasSU('s7'), name: tx('Phonograph',0), desc: tx('Knowledge ×Energy^0.2',0), eff: () => sR('energy').add(1).pow(0.2), fx: x_ },
+    { id: 'p3', cost: 19, req: () => hasSU('s7'), name: tx('Assembly Line',0), desc: tx('Factory cost scaling halved',0) },
+    { id: 'p4', cost: 26, req: () => hasSU('s7'), name: tx('Dynamo',0), desc: tx('Energy ×(digits of Science)',0), eff: () => lg1(player.S) + 1, fx: x_ },
+    { id: 'p5', cost: 34, req: () => hasSU('s7'), name: tx('Internal Combustion',0), desc: tx('Railways ×3 → ×10',0) },
+    { id: 'p6', cost: 43, req: () => hasSU('s7'), name: tx('Radioactivity',0), desc: tx('Energy ×3 per experiment completion',0), eff: () => Decimal.pow(3, totalComp()), fx: x_ },
   ],
 });
 
@@ -418,18 +418,18 @@ defSys({
    CHAPTER 4 — THE NETWORK (Data)  + Software (Code) and Users
    ================================================================= */
 const DATA_UPGS = [
-  { id: 'du1', cost: 10, name: tx('Telephone', '전화'), desc: tx('Inscribing no longer resets Shelters and Stone Tools; Thoughts ×10²⁰', '기록해도 거처와 석기가 초기화되지 않는다. 생각 ×10²⁰') },
-  { id: 'du2', cost: 300, name: tx('Radio', '라디오'), desc: tx('Revolutions keep 10% of your Knowledge; Knowledge gain ^1.1', '혁명해도 지식의 10%가 남는다. 지식 획득 ^1.1') },
-  { id: 'du3', cost: 4.90e8, name: tx('ENIAC', '에니악'), desc: tx('Thoughts ×(nodes + 1)^(nodes + 1); opens Software', '생각 ×(노드 + 1)^(노드 + 1), 소프트웨어 개방'), eff: () => Decimal.pow(player.net + 1, player.net + 1), fx: x_ },
-  { id: 'du4', cost: 2.95e19, name: tx('Transistor', '트랜지스터'), desc: tx("Start Moore's law: transistors double over time up to the process-node limit. Thoughts ×Transistors^0.15", '무어의 법칙 시작: 트랜지스터가 공정 한계까지 계속 두 배로 늘어난다. 생각 ×트랜지스터^0.15') },
-  { id: 'du5', cost: 9.77e20, name: tx('Integrated Circuit', '집적회로'), desc: tx('Doubling twice as fast; each process node allows 10¹⁵ instead of 10¹⁰ more', '배증 속도 ×2, 공정마다 한도가 10¹⁰ 대신 10¹⁵배 늘어난다') },
-  { id: 'du6', cost: 6.46e21, name: tx('ARPANET', '아르파넷'), desc: tx('Node cost scaling ×1.6 → ×1.4; every node raises the Thoughts exponent by 0.1% (up to ^1.25); opens Users', '노드 비용 증가 ×1.6 → ×1.4, 노드마다 생각 지수 +0.1% (최대 ^1.25), 사용자 개방'), eff: () => Math.min(1.25, 1 + 0.001 * player.net), fx: e_ },
-  { id: 'du7', cost: 1.10e39, name: tx('Personal Computer', '개인용 컴퓨터'), desc: tx('Digitizing counts the most Thoughts reached this Digitization; Code ×10', '디지털화 기준이 이번 디지털화 최고 생각이 된다. 코드 ×10') },
-  { id: 'du8', cost: 1.62e40, name: tx('World Wide Web', '월드 와이드 웹'), desc: tx('User cap ×100; network effect ^2 → ^2.5', '사용자 한도 ×100, 네트워크 효과 ^2 → ^2.5') },
-  { id: 'du9', cost: 5.37e41, name: tx('Search Engine', '검색 엔진'), desc: tx('+2 Canon tablets; Data ×tablets²', '정전 석판 +2, 데이터 ×석판 수²'), eff: () => Math.pow(canonSlots(), 2), fx: x_ },
-  { id: 'du10', cost: 1.02e45, name: tx('Smartphone', '스마트폰'), desc: tx('User cap ×100; Thoughts ^(1 + log(transistors) ÷ 600), up to ^1.15', '사용자 한도 ×100, 생각 ^(1 + log(트랜지스터) ÷ 600), 최대 ^1.15'), eff: () => Math.min(1.15, 1 + lg1(player.trans) / 600), fx: e_ },
-  { id: 'du11', cost: 1.82e56, name: tx('Cloud', '클라우드'), desc: tx('Transistors are kept when you Scale up; Code ×Users^0.1', '규모 확장해도 트랜지스터 유지, 코드 ×사용자^0.1') },
-  { id: 'du12', cost: 9.12e58, name: tx('Big Data', '빅데이터'), desc: tx('Knowledge and Science ×Data^0.5; Thoughts ^1.1', '지식·과학 ×데이터^0.5, 생각 ^1.1') },
+  { id: 'du1', cost: 10, name: tx('Telephone',0), desc: tx('Inscribing no longer resets Shelters and Stone Tools; Thoughts ×10²⁰',0) },
+  { id: 'du2', cost: 300, name: tx('Radio',0), desc: tx('Revolutions keep 10% of your Knowledge; Knowledge gain ^1.1',0) },
+  { id: 'du3', cost: 4.90e8, name: tx('ENIAC',0), desc: tx('Thoughts ×(nodes + 1)^(nodes + 1); opens Software',0), eff: () => Decimal.pow(player.net + 1, player.net + 1), fx: x_ },
+  { id: 'du4', cost: 2.95e19, name: tx('Transistor',0), desc: tx("Start Moore's law: transistors double over time up to the process-node limit. Thoughts ×Transistors^0.15",0) },
+  { id: 'du5', cost: 9.77e20, name: tx('Integrated Circuit',0), desc: tx('Doubling twice as fast; each process node allows 10¹⁵ instead of 10¹⁰ more',0) },
+  { id: 'du6', cost: 6.46e21, name: tx('ARPANET',0), desc: tx('Node cost scaling ×1.6 → ×1.4; every node raises the Thoughts exponent by 0.1% (up to ^1.25); opens Users',0), eff: () => Math.min(1.25, 1 + 0.001 * player.net), fx: e_ },
+  { id: 'du7', cost: 1.10e39, name: tx('Personal Computer',0), desc: tx('Digitizing counts the most Thoughts reached this Digitization; Code ×10',0) },
+  { id: 'du8', cost: 1.62e40, name: tx('World Wide Web',0), desc: tx('User cap ×100; network effect ^2 → ^2.5',0) },
+  { id: 'du9', cost: 5.37e41, name: tx('Search Engine',0), desc: tx('+2 Canon tablets; Data ×tablets²',0), eff: () => Math.pow(canonSlots(), 2), fx: x_ },
+  { id: 'du10', cost: 1.02e45, name: tx('Smartphone',0), desc: tx('User cap ×100; Thoughts ^(1 + log(transistors) ÷ 600), up to ^1.15',0), eff: () => Math.min(1.15, 1 + lg1(player.trans) / 600), fx: e_ },
+  { id: 'du11', cost: 1.82e56, name: tx('Cloud',0), desc: tx('Transistors are kept when you Scale up; Code ×Users^0.1',0) },
+  { id: 'du12', cost: 9.12e58, name: tx('Big Data',0), desc: tx('Knowledge and Science ×Data^0.5; Thoughts ^1.1',0) },
 ];
 const DD_ = Object.fromEntries(DATA_UPGS.map(u => [u.id, u]));
 const hasDU = id => !!player.du[id];
@@ -460,14 +460,14 @@ const digBasis = () => (hasDU('du7') ? player.T.max(player.digBest) : player.T);
 // Data grows with (log Thoughts − requirement)^0.6, so late-chapter inflation does not flood it
 function digGain() { if (!canDig()) return D(0); return P10(Math.pow(Math.max(0, lg(digBasis()) - REQ.dig), 0.6) * GAIN.dig).mul(dMult()).floor(); }
 const DIG_MS = [
-  { n: 2, id: 'keepSU', d: tx('Keep Science upgrades', '과학 업그레이드 유지') },
-  { n: 4, id: 's5', d: tx('Science gain ×5', '과학 획득 ×5') },
-  { n: 6, id: 'keepSB', d: tx('Keep Science buildings and 10% of your Science', '과학 건물과 과학의 10% 유지') },
-  { n: 9, id: 'passS', d: tx('Gain 10% of Revolution Science per second', '초당 혁명 과학의 10% 획득') },
-  { n: 12, id: 'autoRev', d: tx('Unlock auto-Revolution', '자동 혁명 해금') },
-  { n: 12, id: 'keepPat', d: tx('Keep Patents (Industry upgrades)', '특허(산업 업그레이드) 유지') },
-  { n: 16, id: 'autoSb', d: tx('Autobuy Science buildings', '과학 건물 자동 구매') },
-  { n: 20, id: 'keepInd', d: tx('Keep Coal Mines, Factories, Power Grid and 10% of your Energy', '탄광, 공장, 전력망과 에너지의 10% 유지') },
+  { n: 2, id: 'keepSU', d: tx('Keep Science upgrades',0) },
+  { n: 4, id: 's5', d: tx('Science gain ×5',0) },
+  { n: 6, id: 'keepSB', d: tx('Keep Science buildings and 10% of your Science',0) },
+  { n: 9, id: 'passS', d: tx('Gain 10% of Revolution Science per second',0) },
+  { n: 12, id: 'autoRev', d: tx('Unlock auto-Revolution',0) },
+  { n: 12, id: 'keepPat', d: tx('Keep Patents (Industry upgrades)',0) },
+  { n: 16, id: 'autoSb', d: tx('Autobuy Science buildings',0) },
+  { n: 20, id: 'keepInd', d: tx('Keep Coal Mines, Factories, Power Grid and 10% of your Energy',0) },
 ];
 const digMs = i => player.digs >= DIG_MS[i].n;
 const digHas = id => player.digs >= DIG_MS.find(m => m.id === id).n;
@@ -485,9 +485,9 @@ function doDigitize() {
 }
 const codeExp = () => (sU('code', 'a6') ? Math.min(1.1, 1 + lg1(sR('code')) / 800) : 1);
 defSys({
-  id: 'code', ch: 4, layer: 4, unlock: () => hasDU('du3'), how: tx('Buy ENIAC', '에니악 구매'),
+  id: 'code', ch: 4, layer: 4, unlock: () => hasDU('du3'), how: tx('Buy ENIAC',0),
   keepU: () => scaleHas('keepApps'), keepB: () => scaleHas('keepNetSys'), keepR: () => (scaleHas('keepNetSys') ? 0.1 : 0),
-  name: tx('Software', '소프트웨어'), res: tx('Code', '코드'),
+  name: tx('Software',0), res: tx('Code',0),
   rate: () => {
     let r = Decimal.pow(2, sL('code', 'prog')).mul(Decimal.pow(3, sL('code', 'comp')));
     if (hasDU('du11') && sysOn('users')) r = r.mul(sR('users').add(1).pow(0.1));
@@ -496,39 +496,39 @@ defSys({
     return r;
   },
   eff: () => sR('code').add(1).pow(0.1),
-  effTxt: () => tx(`Data ×Code^0.1 = ×${fmt(sysEff('code'))}`, `데이터 ×코드^0.1 = ×${fmt(sysEff('code'))}`),
+  effTxt: () => tx(`Data ×Code^0.1 = ×${fmt(sysEff('code'))}`,0),
   buys: [
-    { id: 'prog', cur: 'Dt', base: 4, inc: 0.6, q: 0.03, name: tx('Programmers', '프로그래머'), desc: tx('Code ×2 (paid with Data)', '코드 ×2 (데이터로 구매)') },
-    { id: 'comp', base: 1, inc: 1, q: 0.05, name: tx('Compilers', '컴파일러'), desc: tx('Code ×3', '코드 ×3') },
+    { id: 'prog', cur: 'Dt', base: 4, inc: 0.6, q: 0.03, name: tx('Programmers',0), desc: tx('Code ×2 (paid with Data)',0) },
+    { id: 'comp', base: 1, inc: 1, q: 0.05, name: tx('Compilers',0), desc: tx('Code ×3',0) },
   ],
   upgs: [
-    { id: 'a1', cost: 4, name: tx('Operating System', '운영체제'), desc: tx('Node cost scaling −20%', '노드 비용 증가 −20%') },
-    { id: 'a2', cost: 7, name: tx('Spreadsheet', '스프레드시트'), desc: tx('Science gain ^1.1', '과학 획득 ^1.1') },
-    { id: 'a3', cost: 10, name: tx('PageRank', '페이지랭크'), desc: tx('Thoughts ^1.05', '생각 ^1.05') },
-    { id: 'a4', cost: 14, name: tx('Open Source', '오픈 소스'), desc: tx('Code ×(nodes + 1)', '코드 ×(노드 + 1)') },
-    { id: 'a5', cost: 18, name: tx('Optimizing Compiler', '최적화 컴파일러'), desc: tx("Moore's law doubles twice as fast", '무어의 법칙 배증 속도 ×2') },
-    { id: 'a6', cost: 22, name: tx('Machine Learning', '머신러닝'), desc: tx('Thoughts ^(1 + log(Code) ÷ 800), up to ^1.1', '생각 ^(1 + log(코드) ÷ 800), 최대 ^1.1'), eff: () => codeExp(), fx: e_ },
+    { id: 'a1', cost: 4, name: tx('Operating System',0), desc: tx('Node cost scaling −20%',0) },
+    { id: 'a2', cost: 7, name: tx('Spreadsheet',0), desc: tx('Science gain ^1.1',0) },
+    { id: 'a3', cost: 10, name: tx('PageRank',0), desc: tx('Thoughts ^1.05',0) },
+    { id: 'a4', cost: 14, name: tx('Open Source',0), desc: tx('Code ×(nodes + 1)',0) },
+    { id: 'a5', cost: 18, name: tx('Optimizing Compiler',0), desc: tx("Moore's law doubles twice as fast",0) },
+    { id: 'a6', cost: 22, name: tx('Machine Learning',0), desc: tx('Thoughts ^(1 + log(Code) ÷ 800), up to ^1.1',0), eff: () => codeExp(), fx: e_ },
   ],
 });
 const userCap = () => D(1e3).mul(Math.pow(player.net + 1, 2)).mul(P10(sL('users', 'srv'))).mul(hasDU('du8') ? 100 : 1).mul(hasDU('du10') ? 100 : 1).mul(sU('users', 'm3') ? 1e4 : 1);
 const userExp = () => 1 + Math.min(0.5, lg1(sR('users')) / 100);
 defSys({
-  id: 'users', ch: 4, layer: 4, unlock: () => hasDU('du6'), how: tx('Buy ARPANET', '아르파넷 구매'),
+  id: 'users', ch: 4, layer: 4, unlock: () => hasDU('du6'), how: tx('Buy ARPANET',0),
   keepU: () => scaleHas('keepApps'), keepB: () => scaleHas('keepNetSys'), keepR: () => (scaleHas('keepNetSys') ? 0.1 : 0),
-  name: tx('Users', '사용자'), res: tx('Users', '사용자'),
+  name: tx('Users',0), res: tx('Users',0),
   // logistic growth toward the cap: people join because their friends are already there
   rate: () => { const U = sR('users'), cap = userCap(); const g = 0.02 * Math.pow(1.3, sL('users', 'viral')) * (sU('users', 'm1') ? 3 : 1); return U.mul(g).mul(Decimal.max(0, D(1).sub(U.div(cap)))).add(1); },
   cap: () => userCap(),
   eff: () => userExp(),
-  effTxt: () => tx(`Thoughts ^${userExp().toFixed(3)} (1 + log(Users) ÷ 100, up to ^1.5) · Data ×Users^0.2 · cap ${fmt(userCap())}`, `생각 ^${userExp().toFixed(3)} (1 + log(사용자) ÷ 100, 최대 ^1.5) · 데이터 ×사용자^0.2 · 한도 ${fmt(userCap())}`),
+  effTxt: () => tx(`Thoughts ^${userExp().toFixed(3)} (1 + log(Users) ÷ 100, up to ^1.5) · Data ×Users^0.2 · cap ${fmt(userCap())}`,0),
   buys: [
-    { id: 'viral', cur: 'Dt', base: 5, inc: 1, q: 0.06, name: tx('Viral Loops', '바이럴 루프'), desc: tx('User growth ×1.3', '사용자 증가 ×1.3') },
-    { id: 'srv', cur: 'Dt', base: 6, inc: 2, q: 0.1, name: tx('Servers', '서버'), desc: tx('User cap ×10', '사용자 한도 ×10') },
+    { id: 'viral', cur: 'Dt', base: 5, inc: 1, q: 0.06, name: tx('Viral Loops',0), desc: tx('User growth ×1.3',0) },
+    { id: 'srv', cur: 'Dt', base: 6, inc: 2, q: 0.1, name: tx('Servers',0), desc: tx('User cap ×10',0) },
   ],
   upgs: [
-    { id: 'm1', cur: 'Dt', cost: 10, name: tx('Social Media', '소셜 미디어'), desc: tx('User growth ×3', '사용자 증가 ×3') },
-    { id: 'm2', cur: 'Dt', cost: 14, name: tx('Wikipedia', '위키백과'), desc: tx('Knowledge ×Users^0.5', '지식 ×사용자^0.5') },
-    { id: 'm3', cur: 'Dt', cost: 19, name: tx('Mobile Internet', '모바일 인터넷'), desc: tx('User cap ×10,000', '사용자 한도 ×10,000') },
+    { id: 'm1', cur: 'Dt', cost: 10, name: tx('Social Media',0), desc: tx('User growth ×3',0) },
+    { id: 'm2', cur: 'Dt', cost: 14, name: tx('Wikipedia',0), desc: tx('Knowledge ×Users^0.5',0) },
+    { id: 'm3', cur: 'Dt', cost: 19, name: tx('Mobile Internet',0), desc: tx('User cap ×10,000',0) },
   ],
 });
 
@@ -536,17 +536,17 @@ defSys({
    CHAPTER 5 — TRAINING (Compute)  + Research Lab, Datasets, Chip Fabs
    ================================================================= */
 const BREAKS = [
-  { id: 'b1', cost: 1.32e20, name: tx('AlexNet', '알렉스넷'), desc: tx('Compute ×3', '연산 ×3') },
-  { id: 'b2', cost: 3.98e31, name: tx('Attention', '어텐션'), desc: tx('A ×0.7; opens the Research Lab', 'A ×0.7, 연구소 개방') },
-  { id: 'b3', cost: 3.24e40, name: tx('Transformer', '트랜스포머'), desc: tx('E −0.15, A ×0.5', 'E −0.15, A ×0.5') },
-  { id: 'b4', cost: 2.14e41, name: tx('Scaling Laws', '스케일링 법칙'), desc: tx('Reveals the optimal split; Compute ×5; opens Datasets', '최적 배분 표시, 연산 ×5, 데이터셋 개방') },
-  { id: 'b5', cost: 1.82e44, name: tx('RLHF', 'RLHF'), desc: tx('E −0.1', 'E −0.1') },
-  { id: 'b6', cost: 7.08e44, name: tx('Mixture of Experts', '전문가 혼합'), desc: tx('α +0.04; opens Chip Fabs', 'α +0.04, 반도체 공장 개방') },
-  { id: 'b7', cost: 1.10e57, name: tx('Synthetic Data', '합성 데이터'), desc: tx('β +0.04, B ×0.5', 'β +0.04, B ×0.5') },
-  { id: 'b8', cost: 1.23e58, name: tx('Reasoning', '추론 모델'), desc: tx('E −0.15', 'E −0.15') },
-  { id: 'b9', cost: 3.63e58, name: tx('Agents', '에이전트'), desc: tx('E −0.1; auto-train; training no longer spends Compute', 'E −0.1, 자동 학습, 학습에 연산이 소모되지 않음') },
-  { id: 'b10', cost: 2.51e68, name: tx('Humanoid Robots', '휴머노이드 로봇'), desc: tx('Score effect ×1.5', '점수 효과 ×1.5') },
-  { id: 'b11', cost: 3.63e71, name: tx('Automated Research', '자동화된 연구'), desc: tx('E −0.08', 'E −0.08') },
+  { id: 'b1', cost: 1.32e20, name: tx('AlexNet',0), desc: tx('Compute ×3',0) },
+  { id: 'b2', cost: 3.98e31, name: tx('Attention',0), desc: tx('A ×0.7; opens the Research Lab',0) },
+  { id: 'b3', cost: 3.24e40, name: tx('Transformer',0), desc: tx('E −0.15, A ×0.5',0) },
+  { id: 'b4', cost: 2.14e41, name: tx('Scaling Laws',0), desc: tx('Reveals the optimal split; Compute ×5; opens Datasets',0) },
+  { id: 'b5', cost: 1.82e44, name: tx('RLHF',0), desc: tx('E −0.1',0) },
+  { id: 'b6', cost: 7.08e44, name: tx('Mixture of Experts',0), desc: tx('α +0.04; opens Chip Fabs',0) },
+  { id: 'b7', cost: 1.10e57, name: tx('Synthetic Data',0), desc: tx('β +0.04, B ×0.5',0) },
+  { id: 'b8', cost: 1.23e58, name: tx('Reasoning',0), desc: tx('E −0.15',0) },
+  { id: 'b9', cost: 3.63e58, name: tx('Agents',0), desc: tx('E −0.1; auto-train; training no longer spends Compute',0) },
+  { id: 'b10', cost: 2.51e68, name: tx('Humanoid Robots',0), desc: tx('Score effect ×1.5',0) },
+  { id: 'b11', cost: 3.63e71, name: tx('Automated Research',0), desc: tx('E −0.08',0) },
 ];
 const BU_ = Object.fromEntries(BREAKS.map(u => [u.id, u]));
 const hasBU = id => !!player.bu[id];
@@ -595,13 +595,13 @@ const cbInc = k => CB[k][1] * (k === 'gpu' && sU('wafers', 'f3') ? 0.5 : 1);
 const cbCost = (k, l) => costLog(CB[k][0], cbInc(k), l, CB.q);
 function buyCb(k, max) { return buyGeneric('C', CB[k][0], cbInc(k), () => player.cb[k], v => player.cb[k] = v, max, undefined, CB.q); }
 const SCALE_MS = [
-  { n: 1, id: 'keepDU', d: tx('Keep Data upgrades', '데이터 업그레이드 유지') },
-  { n: 2, id: 'autoDig', d: tx('Unlock auto-Digitize', '자동 디지털화 해금') },
-  { n: 3, id: 'keepNet', d: tx('Keep nodes and process node', '노드와 공정 유지') },
-  { n: 5, id: 'passD', d: tx('Passive Data (10%/s)', '데이터 자동 획득(10%/초)') },
-  { n: 25, id: 'autoScale', d: tx('Unlock auto-Scale up', '자동 규모 확장 해금') },
-  { n: 40, id: 'keepApps', d: tx('Keep Software and Users upgrades', '소프트웨어·사용자 업그레이드 유지') },
-  { n: 80, id: 'keepNetSys', d: tx('Keep Programmers, Compilers, Viral Loops, Servers and 10% of Code and Users', '프로그래머, 컴파일러, 바이럴 루프, 서버와 코드·사용자의 10% 유지') },
+  { n: 1, id: 'keepDU', d: tx('Keep Data upgrades',0) },
+  { n: 2, id: 'autoDig', d: tx('Unlock auto-Digitize',0) },
+  { n: 3, id: 'keepNet', d: tx('Keep nodes and process node',0) },
+  { n: 5, id: 'passD', d: tx('Passive Data (10%/s)',0) },
+  { n: 25, id: 'autoScale', d: tx('Unlock auto-Scale up',0) },
+  { n: 40, id: 'keepApps', d: tx('Keep Software and Users upgrades',0) },
+  { n: 80, id: 'keepNetSys', d: tx('Keep Programmers, Compilers, Viral Loops, Servers and 10% of Code and Users',0) },
 ];
 const scaleMs = i => player.scales >= SCALE_MS[i].n;
 const scaleHas = id => player.scales >= SCALE_MS.find(m => m.id === id).n;
@@ -617,53 +617,53 @@ function doScale() {
   resetScale(); return true;
 }
 defSys({
-  id: 'lab', ch: 5, layer: 9, unlock: () => hasBU('b2'), how: tx('Buy Attention', '어텐션 구매'),
-  name: tx('Research Lab', '연구소'), res: tx('Papers', '논문'),
+  id: 'lab', ch: 5, layer: 9, unlock: () => hasBU('b2'), how: tx('Buy Attention',0),
+  name: tx('Research Lab',0), res: tx('Papers',0),
   rate: () => Decimal.pow(2, sL('lab', 'res')).mul(Decimal.pow(3, sL('lab', 'conf'))).mul(0.1),
   eff: () => sR('lab').add(1).pow(0.2),
-  effTxt: () => tx(`Compute ×Papers^0.2 = ×${fmt(sysEff('lab'))}`, `연산 ×논문^0.2 = ×${fmt(sysEff('lab'))}`),
+  effTxt: () => tx(`Compute ×Papers^0.2 = ×${fmt(sysEff('lab'))}`,0),
   buys: [
-    { id: 'res', cur: 'C', base: 19, inc: 0.6, q: 0.03, name: tx('Researchers', '연구원'), desc: tx('Papers ×2 (paid with Compute)', '논문 ×2 (연산으로 구매)') },
-    { id: 'conf', base: 1, inc: 1, q: 0.05, name: tx('Conferences', '학회'), desc: tx('Papers ×3', '논문 ×3') },
+    { id: 'res', cur: 'C', base: 19, inc: 0.6, q: 0.03, name: tx('Researchers',0), desc: tx('Papers ×2 (paid with Compute)',0) },
+    { id: 'conf', base: 1, inc: 1, q: 0.05, name: tx('Conferences',0), desc: tx('Papers ×3',0) },
   ],
   upgs: [
-    { id: 'r1', cost: 2, name: tx('Dropout', '드롭아웃'), desc: tx('A ×0.8', 'A ×0.8') },
-    { id: 'r2', cost: 4, name: tx('Adam Optimizer', 'Adam 옵티마이저'), desc: tx('Compute ×10', '연산 ×10') },
-    { id: 'r3', cost: 6, name: tx('Chinchilla', '친칠라'), desc: tx('B ×0.8', 'B ×0.8') },
-    { id: 'r4', cost: 8, name: tx('FlashAttention', '플래시어텐션'), desc: tx('Compute ×Papers^0.1', '연산 ×논문^0.1') },
-    { id: 'r5', cost: 11, name: tx('Distillation', '증류'), desc: tx('Score effect ×1.2', '점수 효과 ×1.2') },
-    { id: 'r6', cost: 14, name: tx('Constitutional AI', '헌법적 AI'), desc: tx('E −0.03', 'E −0.03') },
+    { id: 'r1', cost: 2, name: tx('Dropout',0), desc: tx('A ×0.8',0) },
+    { id: 'r2', cost: 4, name: tx('Adam Optimizer',0), desc: tx('Compute ×10',0) },
+    { id: 'r3', cost: 6, name: tx('Chinchilla',0), desc: tx('B ×0.8',0) },
+    { id: 'r4', cost: 8, name: tx('FlashAttention',0), desc: tx('Compute ×Papers^0.1',0) },
+    { id: 'r5', cost: 11, name: tx('Distillation',0), desc: tx('Score effect ×1.2',0) },
+    { id: 'r6', cost: 14, name: tx('Constitutional AI',0), desc: tx('E −0.03',0) },
   ],
 });
 const tokenDiv = () => 1 + lg1(sR('tokens')) / 10;
 defSys({
-  id: 'tokens', ch: 5, layer: 9, unlock: () => hasBU('b4'), how: tx('Buy Scaling Laws', '스케일링 법칙 구매'),
-  name: tx('Datasets', '데이터셋'), res: tx('Tokens', '토큰'),
+  id: 'tokens', ch: 5, layer: 9, unlock: () => hasBU('b4'), how: tx('Buy Scaling Laws',0),
+  name: tx('Datasets',0), res: tx('Tokens',0),
   // crawlers read what users have written (Chapter 4)
   rate: () => sR('users').add(1).pow(0.1).mul(Decimal.pow(2, sL('tokens', 'crawl'))).mul(sU('tokens', 't1') ? 10 : 1),
-  effTxt: () => tx(`B ÷${tokenDiv().toFixed(2)} (1 + log(Tokens) ÷ 10): lower loss from data. Tokens per second grow with Users^0.1`, `B ÷${tokenDiv().toFixed(2)} (1 + log(토큰) ÷ 10): 데이터 쪽 손실 감소. 초당 토큰은 사용자^0.1에 비례`),
+  effTxt: () => tx(`B ÷${tokenDiv().toFixed(2)} (1 + log(Tokens) ÷ 10): lower loss from data. Tokens per second grow with Users^0.1`,0),
   buys: [
-    { id: 'crawl', cur: 'C', base: 21, inc: 0.8, q: 0.03, name: tx('Web Crawlers', '웹 크롤러'), desc: tx('Tokens ×2 (paid with Compute)', '토큰 ×2 (연산으로 구매)') },
+    { id: 'crawl', cur: 'C', base: 21, inc: 0.8, q: 0.03, name: tx('Web Crawlers',0), desc: tx('Tokens ×2 (paid with Compute)',0) },
   ],
   upgs: [
-    { id: 't1', cost: 5, name: tx('Common Crawl', '커먼 크롤'), desc: tx('Tokens ×10', '토큰 ×10') },
-    { id: 't2', cost: 9, name: tx('Books Corpus', '도서 말뭉치'), desc: tx('β +0.02', 'β +0.02') },
-    { id: 't3', cost: 13, name: tx('Code Corpus', '코드 말뭉치'), desc: tx('α +0.02', 'α +0.02') },
-    { id: 't4', cost: 17.30103, name: tx('Multimodal Data', '멀티모달 데이터'), desc: tx('E −0.05', 'E −0.05') },
+    { id: 't1', cost: 5, name: tx('Common Crawl',0), desc: tx('Tokens ×10',0) },
+    { id: 't2', cost: 9, name: tx('Books Corpus',0), desc: tx('β +0.02',0) },
+    { id: 't3', cost: 13, name: tx('Code Corpus',0), desc: tx('α +0.02',0) },
+    { id: 't4', cost: 17.30103, name: tx('Multimodal Data',0), desc: tx('E −0.05',0) },
   ],
 });
 defSys({
-  id: 'wafers', ch: 5, layer: 9, unlock: () => hasBU('b6'), how: tx('Buy Mixture of Experts', '전문가 혼합 구매'),
-  name: tx('Chip Fabs', '반도체 공장'), res: tx('Wafers', '웨이퍼'),
+  id: 'wafers', ch: 5, layer: 9, unlock: () => hasBU('b6'), how: tx('Buy Mixture of Experts',0),
+  name: tx('Chip Fabs',0), res: tx('Wafers',0),
   rate: () => D(lg1(player.trans) + 1).mul(Decimal.pow(2, sL('wafers', 'fab'))),
-  effTxt: () => tx(`GPU Clusters ×${(2 + lg1(sR('wafers')) / 10).toFixed(2)} each (2 + log(Wafers) ÷ 10). Wafers per second follow log(transistors)`, `GPU 클러스터 하나당 ×${(2 + lg1(sR('wafers')) / 10).toFixed(2)} (2 + log(웨이퍼) ÷ 10). 초당 웨이퍼는 log(트랜지스터)에 비례`),
+  effTxt: () => tx(`GPU Clusters ×${(2 + lg1(sR('wafers')) / 10).toFixed(2)} each (2 + log(Wafers) ÷ 10). Wafers per second follow log(transistors)`,0),
   buys: [
-    { id: 'fab', cur: 'C', base: 31, inc: 0.7, q: 0.03, name: tx('Fabs', '팹'), desc: tx('Wafers ×2 (paid with Compute)', '웨이퍼 ×2 (연산으로 구매)') },
+    { id: 'fab', cur: 'C', base: 31, inc: 0.7, q: 0.03, name: tx('Fabs',0), desc: tx('Wafers ×2 (paid with Compute)',0) },
   ],
   upgs: [
-    { id: 'f1', cost: 4, name: tx('EUV Lithography', 'EUV 노광'), desc: tx('Wafers ×100', '웨이퍼 ×100') },
-    { id: 'f2', cost: 8, name: tx('HBM Memory', 'HBM 메모리'), desc: tx('Compute ×100', '연산 ×100') },
-    { id: 'f3', cost: 12, name: tx('TPU', 'TPU'), desc: tx('GPU Cluster cost scaling halved', 'GPU 클러스터 비용 증가 절반') },
+    { id: 'f1', cost: 4, name: tx('EUV Lithography',0), desc: tx('Wafers ×100',0) },
+    { id: 'f2', cost: 8, name: tx('HBM Memory',0), desc: tx('Compute ×100',0) },
+    { id: 'f3', cost: 12, name: tx('TPU',0), desc: tx('GPU Cluster cost scaling halved',0) },
   ],
 });
 
@@ -715,16 +715,16 @@ function thoughtGain() {
    CHAPTER 6 — MIND (Intelligence + Alignment)  + Nanotech, Uploads, Simulations
    ================================================================= */
 const AUGS = [
-  { base: 1, inc: 0.6, q: 0.1, name: tx('Recursive Self-Improvement', '재귀적 자기 개선'), desc: tx('α +0.04', 'α +0.04') },
-  { base: 0.5, inc: 0.5, q: 0.2, name: tx('Nanobot Swarms', '나노봇 군집'), desc: tx('r ×1.6 (×2.2 with Utility Fog)', 'r ×1.6 (유틸리티 포그가 있으면 ×2.2)') },
-  { base: 2, inc: 0.8, q: 0.15, name: tx('Neocortex Cloud Link', '신피질 클라우드 연결'), desc: tx('Cognition exponent +0.04', '인지 지수 +0.04') },
-  { base: 1, inc: 0.5, q: 0.08, name: tx('Alignment Research', '정렬 연구'), desc: tx('Alignment repair ×1.6', '정렬 회복 ×1.6') },
+  { base: 1, inc: 0.6, q: 0.1, name: tx('Recursive Self-Improvement',0), desc: tx('α +0.04',0) },
+  { base: 0.5, inc: 0.5, q: 0.2, name: tx('Nanobot Swarms',0), desc: tx('r ×1.6 (×2.2 with Utility Fog)',0) },
+  { base: 2, inc: 0.8, q: 0.15, name: tx('Neocortex Cloud Link',0), desc: tx('Cognition exponent +0.04',0) },
+  { base: 1, inc: 0.5, q: 0.08, name: tx('Alignment Research',0), desc: tx('Alignment repair ×1.6',0) },
 ];
 const INTEL_MS = [
-  { at: 1, d: tx('Nanobots in the bloodstream: r ×2', '혈관 속 나노봇: r ×2') },
-  { at: 3, d: tx('Full-immersion VR: α +0.05', '완전 몰입형 VR: α +0.05') },
-  { at: 5, d: tx('Brain–cloud interface: r ×3', '뇌-클라우드 연결: r ×3') },
-  { at: 7, d: tx('Uploaded minds: α +0.05', '업로드된 정신: α +0.05') },
+  { at: 1, d: tx('Nanobots in the bloodstream: r ×2',0) },
+  { at: 3, d: tx('Full-immersion VR: α +0.05',0) },
+  { at: 5, d: tx('Brain–cloud interface: r ×3',0) },
+  { at: 7, d: tx('Uploaded minds: α +0.05',0) },
 ];
 const intelUnlocked = () => player.chapter >= 6;
 const intelMs = k => lg(player.intel) >= INTEL_MS[k].at;
@@ -757,53 +757,53 @@ function buyAug(i) {
   player.intel = player.intel.sub(c).max(1); player.aug[i]++; return true;
 }
 defSys({
-  id: 'nano', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 1, how: tx('Reach 10 Intelligence', '지능 10 달성'),
-  name: tx('Nanotechnology', '나노기술'), res: tx('Nanites', '나나이트'),
+  id: 'nano', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 1, how: tx('Reach 10 Intelligence',0),
+  name: tx('Nanotechnology',0), res: tx('Nanites',0),
   rate: () => { let r = D(lg1(player.intel) + 1).mul(Decimal.pow(2, sL('nano', 'asm'))).mul(Decimal.pow(4, sL('nano', 'rep'))); if (sU('uploads', 'v2')) r = r.mul(sR('uploads').add(1).pow(0.2)); return r; },
   eff: () => sR('nano').add(1).pow(0.02),
-  effTxt: () => tx(`r ×Nanites^0.02 = ×${fmt(sysEff('nano'))}`, `r ×나나이트^0.02 = ×${fmt(sysEff('nano'))}`),
+  effTxt: () => tx(`r ×Nanites^0.02 = ×${fmt(sysEff('nano'))}`,0),
   buys: [
-    { id: 'asm', base: 1, inc: () => (sU('nano', 'n4') ? 0.3 : 0.6), q: 0.03, name: tx('Assemblers', '조립기'), desc: tx('Nanites ×2', '나나이트 ×2') },
-    { id: 'rep', cur: 'intel', base: 2, inc: 0.7, q: 0.06, name: tx('Replicators', '복제기'), desc: tx('Nanites ×4 (paid with Intelligence)', '나나이트 ×4 (지능으로 구매)') },
+    { id: 'asm', base: 1, inc: () => (sU('nano', 'n4') ? 0.3 : 0.6), q: 0.03, name: tx('Assemblers',0), desc: tx('Nanites ×2',0) },
+    { id: 'rep', cur: 'intel', base: 2, inc: 0.7, q: 0.06, name: tx('Replicators',0), desc: tx('Nanites ×4 (paid with Intelligence)',0) },
   ],
   upgs: [
-    { id: 'n1', cost: 3, name: tx('Smart Dust', '스마트 먼지'), desc: tx('α +0.03', 'α +0.03') },
-    { id: 'n2', cost: 6, name: tx('Medical Nanobots', '의료 나노봇'), desc: tx('Alignment drift ×0.5', '정렬 감소 ×0.5') },
-    { id: 'n3', cost: 9, name: tx('Utility Fog', '유틸리티 포그'), desc: tx('Nanobot Swarms r ×1.6 → ×2.2', '나노봇 군집 r ×1.6 → ×2.2') },
-    { id: 'n4', cost: 12, name: tx('Molecular Manufacturing', '분자 제조'), desc: tx('Assembler cost scaling halved', '조립기 비용 증가 절반') },
-    { id: 'n5', cost: 16, name: tx('Neural Lace', '뉴럴 레이스'), desc: tx('Cognition exponent +0.05', '인지 지수 +0.05') },
-    { id: 'n6', cost: 17.5, name: tx('Nanofabbed Chips', '나노 제조 칩'), desc: tx('Compute ×10¹⁰', '연산 ×10¹⁰') },
+    { id: 'n1', cost: 3, name: tx('Smart Dust',0), desc: tx('α +0.03',0) },
+    { id: 'n2', cost: 6, name: tx('Medical Nanobots',0), desc: tx('Alignment drift ×0.5',0) },
+    { id: 'n3', cost: 9, name: tx('Utility Fog',0), desc: tx('Nanobot Swarms r ×1.6 → ×2.2',0) },
+    { id: 'n4', cost: 12, name: tx('Molecular Manufacturing',0), desc: tx('Assembler cost scaling halved',0) },
+    { id: 'n5', cost: 16, name: tx('Neural Lace',0), desc: tx('Cognition exponent +0.05',0) },
+    { id: 'n6', cost: 17.5, name: tx('Nanofabbed Chips',0), desc: tx('Compute ×10¹⁰',0) },
   ],
 });
 const uploadExp = () => 1 + lg1(sR('uploads')) / 30;
 defSys({
-  id: 'uploads', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 3, how: tx('Reach 1,000 Intelligence', '지능 1,000 달성'),
-  name: tx('Mind Uploads', '정신 업로드'), res: tx('Uploads', '업로드'),
+  id: 'uploads', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 3, how: tx('Reach 1,000 Intelligence',0),
+  name: tx('Mind Uploads',0), res: tx('Uploads',0),
   rate: () => Decimal.pow(2, sL('uploads', 'scan')).mul(Decimal.pow(3, sL('uploads', 'farm'))).mul(sU('uploads', 'v1') ? sR('uploads').add(10).log10() : 1).mul(0.1),
   eff: () => uploadExp(),
-  effTxt: () => tx(`Thoughts ^${uploadExp().toFixed(3)} (1 + log(Uploads) ÷ 30) · r ×${(1 + lg1(sR('uploads')) / 4).toFixed(2)} (1 + log(Uploads) ÷ 4)`, `생각 ^${uploadExp().toFixed(3)} (1 + log(업로드) ÷ 30) · r ×${(1 + lg1(sR('uploads')) / 4).toFixed(2)} (1 + log(업로드) ÷ 4)`),
+  effTxt: () => tx(`Thoughts ^${uploadExp().toFixed(3)} (1 + log(Uploads) ÷ 30) · r ×${(1 + lg1(sR('uploads')) / 4).toFixed(2)} (1 + log(Uploads) ÷ 4)`,0),
   buys: [
-    { id: 'scan', cur: 'intel', base: 4, inc: 0.6, q: 0.05, name: tx('Brain Scanners', '뇌 스캐너'), desc: tx('Uploads ×2 (paid with Intelligence)', '업로드 ×2 (지능으로 구매)') },
-    { id: 'farm', cur: 'nano', base: 5, inc: 1, q: 0.05, name: tx('Server Farms', '서버 팜'), desc: tx('Uploads ×3 (paid with Nanites)', '업로드 ×3 (나나이트로 구매)') },
+    { id: 'scan', cur: 'intel', base: 4, inc: 0.6, q: 0.05, name: tx('Brain Scanners',0), desc: tx('Uploads ×2 (paid with Intelligence)',0) },
+    { id: 'farm', cur: 'nano', base: 5, inc: 1, q: 0.05, name: tx('Server Farms',0), desc: tx('Uploads ×3 (paid with Nanites)',0) },
   ],
   upgs: [
-    { id: 'v1', cost: 3, name: tx('Forking', '분기 복제'), desc: tx('Uploads ×log(Uploads)', '업로드 ×log(업로드)') },
-    { id: 'v2', cost: 7, name: tx('Time Dilation', '시간 팽창'), desc: tx('Nanites ×Uploads^0.2', '나나이트 ×업로드^0.2') },
-    { id: 'v3', cost: 8, name: tx('Merged Minds', '정신 융합'), desc: tx('Neocortex Cloud Link is 25% cheaper (in orders of magnitude)', '신피질 클라우드 연결이 (자릿수 기준) 25% 저렴') },
+    { id: 'v1', cost: 3, name: tx('Forking',0), desc: tx('Uploads ×log(Uploads)',0) },
+    { id: 'v2', cost: 7, name: tx('Time Dilation',0), desc: tx('Nanites ×Uploads^0.2',0) },
+    { id: 'v3', cost: 8, name: tx('Merged Minds',0), desc: tx('Neocortex Cloud Link is 25% cheaper (in orders of magnitude)',0) },
   ],
 });
 defSys({
-  id: 'sims', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 5, how: tx('Reach 100,000 Intelligence', '지능 100,000 달성'),
-  name: tx('Simulations', '시뮬레이션'), res: tx('Insight', '통찰'),
+  id: 'sims', ch: 6, layer: 9, unlock: () => lg(player.intel) >= 5, how: tx('Reach 100,000 Intelligence',0),
+  name: tx('Simulations',0), res: tx('Insight',0),
   rate: () => D(lg1(sR('uploads')) + 1).mul(Decimal.pow(2, sL('sims', 'cl'))),
-  effTxt: () => tx(`Alignment repair ×${(1 + lg1(sR('sims'))).toFixed(2)} (1 + log(Insight)). Insight per second follows log(Uploads)`, `정렬 회복 ×${(1 + lg1(sR('sims'))).toFixed(2)} (1 + log(통찰)). 초당 통찰은 log(업로드)에 비례`),
+  effTxt: () => tx(`Alignment repair ×${(1 + lg1(sR('sims'))).toFixed(2)} (1 + log(Insight)). Insight per second follows log(Uploads)`,0),
   buys: [
-    { id: 'cl', cur: 'uploads', base: 3, inc: 0.8, q: 0.05, name: tx('Simulation Clusters', '시뮬레이션 클러스터'), desc: tx('Insight ×2 (paid with Uploads)', '통찰 ×2 (업로드로 구매)') },
+    { id: 'cl', cur: 'uploads', base: 3, inc: 0.8, q: 0.05, name: tx('Simulation Clusters',0), desc: tx('Insight ×2 (paid with Uploads)',0) },
   ],
   upgs: [
-    { id: 'x1', cost: 3, name: tx('Ancestor Simulation', '조상 시뮬레이션'), desc: tx('Thoughts ^1.2', '생각 ^1.2') },
-    { id: 'x2', cost: 6, name: tx('Simulated Science', '시뮬레이션 과학'), desc: tx('α +0.03', 'α +0.03') },
-    { id: 'x3', cost: 6.5, name: tx('Value Learning', '가치 학습'), desc: tx('Alignment drift ×0.5', '정렬 감소 ×0.5') },
+    { id: 'x1', cost: 3, name: tx('Ancestor Simulation',0), desc: tx('Thoughts ^1.2',0) },
+    { id: 'x2', cost: 6, name: tx('Simulated Science',0), desc: tx('α +0.03',0) },
+    { id: 'x3', cost: 6.5, name: tx('Value Learning',0), desc: tx('Alignment drift ×0.5',0) },
   ],
 });
 
@@ -811,32 +811,32 @@ defSys({
    CHAPTER 7 — COSMOS  + Colonies and Contact
    ================================================================= */
 const COS_B = [
-  { base: 1, inc: 0.5, q: 0.04, name: tx('Probe Foundries', '탐사선 공장'), desc: tx('Probe production ×2', '탐사선 생산 ×2') },
-  { base: 1.5, inc: 0.6, q: 0.04, name: tx('Fusion Drives', '핵융합 추진'), desc: tx('Probe speed ×1.5', '탐사선 속도 ×1.5') },
-  { base: 1.5, inc: 0.9, q: 0.04, name: tx('Dyson Swarms', '다이슨 스웜'), desc: tx('Computronium ×3', '컴퓨트로늄 ×3') },
-  { base: 3, inc: 2.2, q: 0.04, name: tx('Matter Compilers', '물질 컴파일러'), desc: tx('Matter exponent +0.01', '물질 지수 +0.01') },
-  { base: 6, inc: 2, q: 0.05, max: 10, name: tx('Relay Stations', '중계 기지'), desc: tx('Distance slowdown exponent −0.03', '거리 감속 지수 −0.03') },
+  { base: 1, inc: 0.5, q: 0.04, name: tx('Probe Foundries',0), desc: tx('Probe production ×2',0) },
+  { base: 1.5, inc: 0.6, q: 0.04, name: tx('Fusion Drives',0), desc: tx('Probe speed ×1.5',0) },
+  { base: 1.5, inc: 0.9, q: 0.04, name: tx('Dyson Swarms',0), desc: tx('Computronium ×3',0) },
+  { base: 3, inc: 2.2, q: 0.04, name: tx('Matter Compilers',0), desc: tx('Matter exponent +0.01',0) },
+  { base: 6, inc: 2, q: 0.05, max: 10, name: tx('Relay Stations',0), desc: tx('Distance slowdown exponent −0.03',0) },
 ];
 const COS_U = [
-  { id: 'c3', cost: 3e3, name: tx('Self-Replication', '자기복제'), desc: tx('Probe production ×log(probes)', '탐사선 생산 ×log(탐사선 수)') },
-  { id: 'c1', cost: 4e5, name: tx('Stellar Lifting', '항성 채굴'), desc: tx('Computronium ×log(Matter)', '컴퓨트로늄 ×log(물질)') },
-  { id: 'c4', cost: 8e7, name: tx('Computronium Thrusters', '컴퓨트로늄 추진기'), desc: tx('Probe speed ×log(Computronium)²', '탐사선 속도 ×log(컴퓨트로늄)²') },
-  { id: 'c2', cost: 1.5e10, name: tx('Interstellar Probes', '성간 탐사선'), desc: tx('Cross the heliopause (1 ly); opens Colonies', '태양권계면 돌파 (1광년), 식민지 개방') },
-  { id: 'c5', cost: 4e13, name: tx('Gravitational Slingshots', '중력 새총'), desc: tx('Probe speed ×(1 + log of the radius in km)', '탐사선 속도 ×(1 + log 반경(km))') },
-  { id: 'c6', cost: 8e16, name: tx('Black-Hole Computers', '블랙홀 컴퓨터'), desc: tx('Computronium ×1000', '컴퓨트로늄 ×1000') },
-  { id: 'c7', cost: 2e20, name: tx('Laser Sails', '레이저 돛'), desc: tx('Distance slowdown starts at 1,000 ly instead of 1 ly', '거리 감속이 1광년 대신 1,000광년부터 시작') },
-  { id: 'c8', cost: 6e24, name: tx('Traversable Wormholes', '통과 가능한 웜홀'), desc: tx('Cross the galactic rim (100,000 ly); probe speed ×10', '은하 가장자리 돌파 (10만 광년), 탐사선 속도 ×10') },
-  { id: 'c9', cost: 1e27, name: tx('Galactic Relay Web', '은하 중계망'), desc: tx('Computronium ×probes^0.2', '컴퓨트로늄 ×탐사선^0.2') },
-  { id: 'c10', cost: 2e30, name: tx('Spacetime Engineering', '시공간 공학'), desc: tx('Cross the supercluster wall (10⁸ ly)', '초은하단 벽 돌파 (10⁸광년)') },
-  { id: 'c11', cost: 5e31, name: tx('Riding Cosmic Inflation', '우주 팽창 타기'), desc: tx('Probe speed ×radius^0.25 (radius in ly)', '탐사선 속도 ×반경^0.25 (광년 단위)') },
+  { id: 'c3', cost: 3e3, name: tx('Self-Replication',0), desc: tx('Probe production ×log(probes)',0) },
+  { id: 'c1', cost: 4e5, name: tx('Stellar Lifting',0), desc: tx('Computronium ×log(Matter)',0) },
+  { id: 'c4', cost: 8e7, name: tx('Computronium Thrusters',0), desc: tx('Probe speed ×log(Computronium)²',0) },
+  { id: 'c2', cost: 1.5e10, name: tx('Interstellar Probes',0), desc: tx('Cross the heliopause (1 ly); opens Colonies',0) },
+  { id: 'c5', cost: 4e13, name: tx('Gravitational Slingshots',0), desc: tx('Probe speed ×(1 + log of the radius in km)',0) },
+  { id: 'c6', cost: 8e16, name: tx('Black-Hole Computers',0), desc: tx('Computronium ×1000',0) },
+  { id: 'c7', cost: 2e20, name: tx('Laser Sails',0), desc: tx('Distance slowdown starts at 1,000 ly instead of 1 ly',0) },
+  { id: 'c8', cost: 6e24, name: tx('Traversable Wormholes',0), desc: tx('Cross the galactic rim (100,000 ly); probe speed ×10',0) },
+  { id: 'c9', cost: 1e27, name: tx('Galactic Relay Web',0), desc: tx('Computronium ×probes^0.2',0) },
+  { id: 'c10', cost: 2e30, name: tx('Spacetime Engineering',0), desc: tx('Cross the supercluster wall (10⁸ ly)',0) },
+  { id: 'c11', cost: 5e31, name: tx('Riding Cosmic Inflation',0), desc: tx('Probe speed ×radius^0.25 (radius in ly)',0) },
 ];
 const COS_BARRIERS = [1, 1e5, 1e8];
 const CU_ = Object.fromEntries(COS_U.map(u => [u.id, u]));
 const MASS_PTS = [
-  [-9.15, 24.78, tx('Earth', '지구')], [-7.4, 24.8, tx('Earth–Moon', '지구-달')], [-4.8, 30.3, tx('Solar System', '태양계')],
-  [0.62, 30.6, tx('Alpha Centauri', '알파 센타우리')], [3, 33.5, tx('Local stars', '근처 항성들')], [5, 42.2, tx('Milky Way', '우리은하')],
-  [6.5, 42.6, tx('Local Group', '국부 은하군')], [8, 45.5, tx('Virgo Supercluster', '처녀자리 초은하단')], [8.7, 47, tx('Laniakea', '라니아케아')],
-  [10.64, 53.2, tx('Observable Universe', '관측 가능한 우주')],
+  [-9.15, 24.78, tx('Earth',0)], [-7.4, 24.8, tx('Earth–Moon',0)], [-4.8, 30.3, tx('Solar System',0)],
+  [0.62, 30.6, tx('Alpha Centauri',0)], [3, 33.5, tx('Local stars',0)], [5, 42.2, tx('Milky Way',0)],
+  [6.5, 42.6, tx('Local Group',0)], [8, 45.5, tx('Virgo Supercluster',0)], [8.7, 47, tx('Laniakea',0)],
+  [10.64, 53.2, tx('Observable Universe',0)],
 ];
 const cosUnlocked = () => player.chapter >= 7;
 const hasC = id => !!player.cosU[id];
@@ -885,32 +885,32 @@ function buyCosU(id) { const u = CU_[id]; if (!u || hasC(id) || !cosUnlocked() |
 // stars inside the sphere (about 0.004 per cubic light-year near the Sun)
 const starsIn = () => Decimal.max(0, player.radius.pow(3).mul(0.004));
 defSys({
-  id: 'colony', ch: 7, layer: 9, unlock: () => hasC('c2'), how: tx('Build Interstellar Probes', '성간 탐사선 건설'),
-  name: tx('Colonies', '식민지'), res: tx('Colonists', '이주민'),
+  id: 'colony', ch: 7, layer: 9, unlock: () => hasC('c2'), how: tx('Build Interstellar Probes',0),
+  name: tx('Colonies',0), res: tx('Colonists',0),
   rate: () => starsIn().add(1).pow(0.25).mul(Decimal.pow(2, sL('colony', 'ship'))).mul(sU('colony', 'k2') ? 10 : 1),
-  effTxt: () => tx(`${fmt(starsIn())} stars inside the sphere. Computronium ×Colonists^0.1 = ×${fmt(sR('colony').add(1).pow(0.1))}. Colonists per second follow stars^0.25`, `구 안의 항성 ${fmt(starsIn())}개. 컴퓨트로늄 ×이주민^0.1 = ×${fmt(sR('colony').add(1).pow(0.1))}. 초당 이주민은 항성 수^0.25에 비례`),
+  effTxt: () => tx(`${fmt(starsIn())} stars inside the sphere. Computronium ×Colonists^0.1 = ×${fmt(sR('colony').add(1).pow(0.1))}. Colonists per second follow stars^0.25`,0),
   buys: [
-    { id: 'ship', cur: 'comp', base: 6, inc: 0.8, q: 0.03, name: tx('Seed Ships', '씨앗선'), desc: tx('Colonists ×2 (paid with Computronium)', '이주민 ×2 (컴퓨트로늄으로 구매)') },
+    { id: 'ship', cur: 'comp', base: 6, inc: 0.8, q: 0.03, name: tx('Seed Ships',0), desc: tx('Colonists ×2 (paid with Computronium)',0) },
   ],
   upgs: [
-    { id: 'k1', cost: 5, name: tx('Probe Factories in Every System', '모든 항성계의 탐사선 공장'), desc: tx('Probe production ×Colonists^0.05', '탐사선 생산 ×이주민^0.05') },
-    { id: 'k2', cost: 9, name: tx('Terraforming', '테라포밍'), desc: tx('Colonists ×10', '이주민 ×10') },
-    { id: 'k3', cost: 14, name: tx('Stellar Engines', '항성 엔진'), desc: tx('Fusion Drives ×1.5 → ×1.75', '핵융합 추진 ×1.5 → ×1.75') },
+    { id: 'k1', cost: 5, name: tx('Probe Factories in Every System',0), desc: tx('Probe production ×Colonists^0.05',0) },
+    { id: 'k2', cost: 9, name: tx('Terraforming',0), desc: tx('Colonists ×10',0) },
+    { id: 'k3', cost: 14, name: tx('Stellar Engines',0), desc: tx('Fusion Drives ×1.5 → ×1.75',0) },
   ],
 });
 defSys({
-  id: 'signal', ch: 7, layer: 9, unlock: () => player.radius.gte(1000), how: tx('Reach 1,000 light-years', '반경 1,000광년 도달'),
-  name: tx('Contact', '접촉'), res: tx('Signals', '신호'),
+  id: 'signal', ch: 7, layer: 9, unlock: () => player.radius.gte(1000), how: tx('Reach 1,000 light-years',0),
+  name: tx('Contact',0), res: tx('Signals',0),
   rate: () => player.radius.max(1).pow(0.5).mul(Decimal.pow(2, sL('signal', 'dish'))),
-  effTxt: () => tx(`Signals per second grow with √radius. Other minds have been waiting.`, `초당 신호는 √반경에 비례한다. 다른 정신들이 기다리고 있었다.`),
+  effTxt: () => tx(`Signals per second grow with √radius. Other minds have been waiting.`,0),
   buys: [
-    { id: 'dish', cur: 'comp', base: 10, inc: 1, q: 0.04, name: tx('Listening Arrays', '수신 배열'), desc: tx('Signals ×2 (paid with Computronium)', '신호 ×2 (컴퓨트로늄으로 구매)') },
+    { id: 'dish', cur: 'comp', base: 10, inc: 1, q: 0.04, name: tx('Listening Arrays',0), desc: tx('Signals ×2 (paid with Computronium)',0) },
   ],
   upgs: [
-    { id: 'g1', cost: 5, name: tx('Xenolinguistics', '외계 언어학'), desc: tx('Matter exponent +0.05', '물질 지수 +0.05') },
-    { id: 'g2', cost: 9, name: tx('Borrowed Probes', '빌려 온 탐사선'), desc: tx('Probe speed ×10', '탐사선 속도 ×10') },
-    { id: 'g3', cost: 11.5, name: tx('Galactic Library', '은하 도서관'), desc: tx('Computronium ×10⁶', '컴퓨트로늄 ×10⁶') },
-    { id: 'g4', cost: 10.5, name: tx('Shared Mind', '공유된 정신'), desc: tx('Distance slowdown exponent −0.05', '거리 감속 지수 −0.05') },
+    { id: 'g1', cost: 5, name: tx('Xenolinguistics',0), desc: tx('Matter exponent +0.05',0) },
+    { id: 'g2', cost: 9, name: tx('Borrowed Probes',0), desc: tx('Probe speed ×10',0) },
+    { id: 'g3', cost: 11.5, name: tx('Galactic Library',0), desc: tx('Computronium ×10⁶',0) },
+    { id: 'g4', cost: 10.5, name: tx('Shared Mind',0), desc: tx('Distance slowdown exponent −0.05',0) },
   ],
 });
 
@@ -925,31 +925,31 @@ function cognition() {
    Chapters & year
    ================================================================= */
 const CHAPTERS = [null,
-  { title: tx('The Spark of Mind', '정신의 불꽃'),
-    intro: tx('Foragers grow the tribe. Thinkers make Thoughts. Use the slider to decide who does what.', '채집자는 부족을 늘리고, 사색가는 생각을 만든다. 슬라이더로 역할을 나눠라.') },
-  { title: tx('Civilization', '문명'), goal: tx('Discover the Printing Press', '인쇄술 발견'),
-    intro: tx('Inscribe to turn Thoughts into Knowledge. Discoveries are permanent, but only the ones in the Canon take effect. Coinage will open a Treasury of its own.', '기록하면 생각이 지식이 된다. 발견은 영구적이지만 정전에 올린 것만 효과가 있다. 화폐를 발견하면 국고가 열린다.') },
-  { title: tx('Enlightenment & Industry', '계몽과 산업'),
-    intro: tx('A Revolution turns Thoughts into Science. Experiments restart your run under a rule; reach the goal to complete one. Steam Power opens Industry, and Electricity opens Patents.', '혁명은 생각을 과학으로 바꾼다. 실험은 규칙을 걸고 다시 시작하며, 목표에 닿으면 완료된다. 증기력은 산업을, 전기는 특허를 연다.') },
-  { title: tx('The Information Age', '정보화 시대'),
-    intro: tx("Digitize for Data. Network value grows with the square of the node count. Moore's law, Software and Users open as you invent.", '디지털화로 데이터를 얻는다. 네트워크 가치는 노드 수의 제곱으로 커진다. 발명할수록 무어의 법칙, 소프트웨어, 사용자가 열린다.') },
-  { title: tx('The Rise of AI', 'AI의 부상'),
-    intro: tx('Scale up for Compute, then spend it on a training run split between model size and data. Your best model raises the Thoughts exponent. Breakthroughs open a Research Lab, Datasets and Chip Fabs.', '규모를 키워 연산을 얻고, 모델 크기와 데이터에 나눠 학습한다. 최고 모델은 생각의 지수를 올린다. 돌파구가 연구소, 데이터셋, 반도체 공장을 연다.') },
-  { title: tx('The Singularity', '특이점'),
-    intro: tx('Intelligence grows by its own power: I′ = r·Iᵅ, and upgrades are paid in Intelligence. Raising α erodes Alignment. Nanotechnology, Mind Uploads and Simulations open as Intelligence grows.', '지능은 스스로를 키운다: I′ = r·Iᵅ. 업그레이드는 지능으로 산다. α를 올리면 정렬도가 떨어진다. 지능이 자랄수록 나노기술, 정신 업로드, 시뮬레이션이 열린다.') },
-  { title: tx('The Universe Wakes Up', '우주가 깨어나다'),
-    intro: tx('Probe foundries build probes at a steady rate, and every probe pushes the frontier outward. Beyond one light-year each step is slower. Colonies and Contact open along the way.', '탐사선 공장이 탐사선을 꾸준히 만들고, 탐사선 하나하나가 경계를 밀어낸다. 1광년을 넘으면 멀어질수록 느려진다. 도중에 식민지와 접촉이 열린다.') },
+  { title: tx('The Spark of Mind',0),
+    intro: tx('Foragers grow the tribe. Thinkers make Thoughts. Use the slider to decide who does what.',0) },
+  { title: tx('Civilization',0), goal: tx('Discover the Printing Press',0),
+    intro: tx('Inscribe to turn Thoughts into Knowledge. Discoveries are permanent, but only the ones in the Canon take effect. Coinage will open a Treasury of its own.',0) },
+  { title: tx('Enlightenment & Industry',0),
+    intro: tx('A Revolution turns Thoughts into Science. Experiments restart your run under a rule; reach the goal to complete one. Steam Power opens Industry, and Electricity opens Patents.',0) },
+  { title: tx('The Information Age',0),
+    intro: tx("Digitize for Data. Network value grows with the square of the node count. Moore's law, Software and Users open as you invent.",0) },
+  { title: tx('The Rise of AI',0),
+    intro: tx('Scale up for Compute, then spend it on a training run split between model size and data. Your best model raises the Thoughts exponent. Breakthroughs open a Research Lab, Datasets and Chip Fabs.',0) },
+  { title: tx('The Singularity',0),
+    intro: tx('Intelligence grows by its own power: I′ = r·Iᵅ, and upgrades are paid in Intelligence. Raising α erodes Alignment. Nanotechnology, Mind Uploads and Simulations open as Intelligence grows.',0) },
+  { title: tx('The Universe Wakes Up',0),
+    intro: tx('Probe foundries build probes at a steady rate, and every probe pushes the frontier outward. Beyond one light-year each step is slower. Colonies and Contact open along the way.',0) },
 ];
 const LAST_CHAPTER = 7;
 function chapterGoal(ch) {
   const n = x => fmt(x);
   switch (ch) {
-    case 1: return tx(`Reach ${n(P10(REQ.insc))} Thoughts`, `생각 ${n(P10(REQ.insc))} 달성`);
-    case 3: return tx(`Reach ${n(P10(REQ.dig))} Thoughts`, `생각 ${n(P10(REQ.dig))} 달성`);
-    case 4: return tx(`Reach ${n(P10(REQ.scale))} Thoughts`, `생각 ${n(P10(REQ.scale))} 달성`);
-    case 5: return tx(`Train a model that scores ${AGI_Q} (AGI)`, `점수 ${AGI_Q}의 모델 학습 (AGI)`);
-    case 6: return tx(`Reach ${n(P10(INTEL_GOAL))} Intelligence`, `지능 ${n(P10(INTEL_GOAL))} 달성`);
-    case 7: return tx(`Reach ${n(R_GOAL)} light-years (the observable universe)`, `반경 ${n(R_GOAL)}광년 (관측 가능한 우주)`);
+    case 1: return tx(`Reach ${n(P10(REQ.insc))} Thoughts`,0);
+    case 3: return tx(`Reach ${n(P10(REQ.dig))} Thoughts`,0);
+    case 4: return tx(`Reach ${n(P10(REQ.scale))} Thoughts`,0);
+    case 5: return tx(`Train a model that scores ${AGI_Q} (AGI)`,0);
+    case 6: return tx(`Reach ${n(P10(INTEL_GOAL))} Intelligence`,0);
+    case 7: return tx(`Reach ${n(R_GOAL)} light-years (the observable universe)`,0);
   }
   return CHAPTERS[ch].goal;
 }
@@ -996,16 +996,16 @@ function reqLive(r) {
 }
 function reqName(r) {
   if (typeof r === 'string') { const s = sysUpg(r); if (s) return s.Uu[r].name; for (const l of [TRIBE_UPGS, DISCS, SCI_UPGS, DATA_UPGS, BREAKS, COS_U]) { const u = l.find(x => x.id === r); if (u) return u.name; } }
-  if (r.tools) return tx('Stone Tools', '석기');
-  if (r.insc) return tx('First Inscription', '첫 기록');
-  if (r.exp !== undefined) return tx(`Complete ${EXPS[r.exp].name.en}`, `${EXPS[r.exp].name.ko} 실험 완료`);
-  if (r.steam) return tx('Steam Engines', '증기기관');
-  if (r.proc) return tx(`${PROC_NAMES[r.proc]} process node`, `${PROC_NAMES[r.proc]} 공정`);
-  if (r.Q) { const q = r.Q === 'agi' ? AGI_Q : r.Q; return tx(`A model scoring ${q}`, `점수 ${q}의 모델`); }
-  if (r.intel) return tx(`${fmt(P10(r.intel))} Intelligence`, `지능 ${fmt(P10(r.intel))}`);
+  if (r.tools) return tx('Stone Tools',0);
+  if (r.insc) return tx('First Inscription',0);
+  if (r.exp !== undefined) return tx(`Complete ${EXPS[r.exp].name.en}`);
+  if (r.steam) return tx('Steam Engines',0);
+  if (r.proc) return tx(`${PROC_NAMES[r.proc]} process node`,0);
+  if (r.Q) { const q = r.Q === 'agi' ? AGI_Q : r.Q; return tx(`A model scoring ${q}`,0); }
+  if (r.intel) return tx(`${fmt(P10(r.intel))} Intelligence`,0);
   if (r.cosB) return COS_B[2].name;
-  if (r.radius) return tx('The observable universe', '관측 가능한 우주');
-  return tx('?', '?');
+  if (r.radius) return tx('The observable universe',0);
+  return tx('?',0);
 }
 function updateReqs() { const ev = TL(); for (let i = 0; i < ev.length; i++) if (ev[i].req && !player.reqDone[i] && reqLive(ev[i].req)) player.reqDone[i] = true; }
 const reqMet = i => i <= player.story || !TL()[i].req || !!player.reqDone[i];
