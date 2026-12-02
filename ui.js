@@ -121,11 +121,16 @@ const getPath = path => path.split('.').reduce((o, k) => o[k], p());
 function setPath(path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], p())[last] = v; }
 // Buttons rewrite their text every frame; a click is lost if that happens between press and release.
 // So actions fire on press (pointerdown). Keyboard activation still arrives as a click with detail 0.
-function act(e) {
-  const el = e.target.closest('[data-a]'); if (!el) return;
+// On touch screens a press may be the start of a scroll, so a tap fires on release, only if the finger barely moved.
+function act(e, hit) {
+  const el = hit || e.target.closest('[data-a]'); if (!el) return;
   const f = A[el.dataset.a]; if (f) { f(el.dataset.i, e); render(); }
 }
-document.addEventListener('pointerdown', e => { if (e.button === 0) act(e); });
+let tap = null;
+document.addEventListener('pointerdown', e => { if (e.button !== 0) return; if (e.pointerType === 'mouse') act(e); else tap = { x: e.clientX, y: e.clientY, el: e.target.closest('[data-a]') }; });
+document.addEventListener('pointermove', e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null; });
+document.addEventListener('pointercancel', () => { tap = null; });
+document.addEventListener('pointerup', e => { if (tap && tap.el) act(e, tap.el); tap = null; });
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-view]'); if (tab) return openView(tab.dataset.view);
   if (e.detail === 0) act(e);
@@ -549,7 +554,8 @@ function nextTalk() {
   talkCur = null; $('talk').classList.add('hidden');
 }
 $('talkNext').onclick = nextTalk;
-$('thinkBtn').addEventListener('pointerdown', e => { if (e.button === 0) { G.think(); render(); } });
+$('thinkBtn').addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse') { G.think(); render(); } });
+$('thinkBtn').addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { G.think(); render(); } }); // a scroll that starts here ends in pointercancel, not pointerup
 $('thinkBtn').addEventListener('click', e => { if (e.detail === 0) { G.think(); render(); } });
 $('talkSkip').onclick = () => { talkQ.length = 0; talkCur = null; $('talk').classList.add('hidden'); };
 function checkStory(quiet) {
